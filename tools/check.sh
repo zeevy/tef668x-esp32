@@ -4,6 +4,7 @@
 #
 #   tools/check.sh          run every gate, then report what failed
 #   tools/check.sh format   run one gate by name
+#   tools/check.sh test coverage   run these gates, in this order, in one run
 #
 # Every gate runs even when an earlier one fails, so one run tells you
 # everything that is wrong rather than only the first thing.
@@ -319,33 +320,36 @@ gate_size() {
   pio run -e ats125 2>&1 | grep -E 'RAM:|Flash:'
 }
 
-case "${1:-all}" in
-  build)    run "build, ats125"        gate_build ;;
-  test)     run "unit tests, native"   gate_test ;;
-  coverage) run "coverage of the native build" gate_coverage ;;
-  analysis) run "static analysis"      gate_analysis ;;
-  format)   run "format"               gate_format ;;
-  fonts)    run "fonts"                gate_fonts ;;
-  english)  run "English for the web"  gate_english ;;
-  web)      run "web page"             gate_web ;;
-  size)     run "size"                 gate_size ;;
-  all)
-    run "build, ats125"      gate_build
-    run "unit tests, native" gate_test
-    run "coverage of the native build" gate_coverage
-    run "static analysis"    gate_analysis
-    run "format"             gate_format
-    run "fonts"              gate_fonts
-    run "English for the web" gate_english
-    run "web page"           gate_web
-    run "size"               gate_size
-    ;;
-  *)
-    echo "unknown gate: $1"
-    echo "one of: build test coverage analysis format fonts english web size all"
-    exit 2
-    ;;
-esac
+[ "$#" -eq 0 ] && set -- all
+for gate in "$@"; do
+  case "$gate" in
+    build)    run "build, ats125"        gate_build ;;
+    test)     run "unit tests, native"   gate_test ;;
+    coverage) run "coverage of the native build" gate_coverage ;;
+    analysis) run "static analysis"      gate_analysis ;;
+    format)   run "format"               gate_format ;;
+    fonts)    run "fonts"                gate_fonts ;;
+    english)  run "English for the web"  gate_english ;;
+    web)      run "web page"             gate_web ;;
+    size)     run "size"                 gate_size ;;
+    all)
+      run "build, ats125"      gate_build
+      run "unit tests, native" gate_test
+      run "coverage of the native build" gate_coverage
+      run "static analysis"    gate_analysis
+      run "format"             gate_format
+      run "fonts"              gate_fonts
+      run "English for the web" gate_english
+      run "web page"           gate_web
+      run "size"               gate_size
+      ;;
+    *)
+      echo "unknown gate: $gate"
+      echo "one of: build test coverage analysis format fonts english web size all"
+      exit 2
+      ;;
+  esac
+done
 
 [ -n "$COVERAGE_DIR" ] && rm -rf "$COVERAGE_DIR"
 
