@@ -263,9 +263,10 @@ One command runs every check:
 ```bash
 tools/check.sh                    # all nine gates
 tools/check.sh test               # just one: build, test, coverage, analysis, format, fonts, english, web, size
+tools/check.sh test coverage      # some of them, in one run
 ```
 
-It builds the firmware, runs the unit tests, checks that line coverage is at least 95 %, runs static analysis, checks the formatting with clang-format 23.1.1, checks the fonts hold every letter the languages use and that only the extra letter faces are packed, checks nothing the web sends asks for a text in the screen's language, builds the web page and runs its browser tests, and prints the image size. CI runs the same script on every push and pull request to `master`.
+It builds the firmware, runs the unit tests, checks that line coverage is at least 95 %, runs static analysis, checks the formatting with clang-format 23.1.1, checks the fonts hold every letter the languages use and that only the extra letter faces are packed, checks nothing the web sends asks for a text in the screen's language, builds the web page and runs its browser tests, and prints the image size. CI runs the same script on every push and pull request to `master`, with the gates split over five jobs that run side by side.
 
 The web page is built from `web/` with Preact and Tailwind CSS, into one file that the firmware carries gzipped in `src/net/web_page.h`. It needs Node 24.21.0. After a change in `web/`:
 

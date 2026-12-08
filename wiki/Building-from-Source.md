@@ -62,6 +62,7 @@ There are two build environments: `ats125` for the radio, and `native` for the t
 ```bash
 tools/check.sh            # every gate
 tools/check.sh format     # one gate by name
+tools/check.sh test coverage   # some gates, in one run
 ```
 
 | Gate | What it checks |
@@ -76,7 +77,7 @@ tools/check.sh format     # one gate by name
 | `web` | The web page builds, its browser tests pass, and `src/net/web_page.h` is what the page builds to now. Needs Node 24.21.0 |
 | `size` | Prints the size of the firmware image |
 
-Every gate runs even when an earlier one fails, so one run shows everything that is wrong. CI runs the same script on every push and every pull request to `master`. Coverage is counted a little differently on macOS and on Linux, and the CI number is the one that counts.
+Every gate runs even when an earlier one fails, so one run shows everything that is wrong. CI runs the same script on every push and every pull request to `master`, split over five jobs that run side by side: `firmware` (build and size), `native` (test and coverage), `analysis`, `style` (format, fonts and english) and `web`. The check named `build, test and check` passes only when all five pass. `test` and `coverage` share one run of the unit tests, so name both in one call rather than two. Coverage is counted a little differently on macOS and on Linux, and the CI number is the one that counts.
 
 ## After changing `src/ui/lv_conf.h`
 

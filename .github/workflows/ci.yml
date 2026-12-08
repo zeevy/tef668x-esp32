@@ -1,9 +1,11 @@
 # Gates for every push and every pull request.
 #
-# This runs tools/check.sh, the same script that runs on a development machine.
-# Seven of the eight gates give the same answer in both places. Coverage does not:
-# llvm-cov on macOS and gcov on Linux count lines differently, so this run is
-# the number that counts.
+# This runs tools/check.sh, the same script that runs on a development machine,
+# with its gates split over five jobs that run side by side. The last job,
+# "build, test and check", is the check the master branch rules require, and
+# passes only when all five pass. Most gates give the same answer in both
+# places. Coverage does not: llvm-cov on macOS and gcov on Linux count lines
+# differently, so this run is the number that counts.
 #
 # What this cannot do: the display, the tuner over I2C, touch and audio need a
 # radio. Those are checked by hand on a radio.
@@ -32,10 +34,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  gates:
-    name: build, test and check
+  firmware:
+    name: firmware, build and size
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,23 +46,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The web page is built with Node and its browser tests run in Chromium.
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24.21.0"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Install the web page's tools and its test browser
-        working-directory: web
+      # Pinned exactly, never a range.
+      - name: Install the tools
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
+          python -m pip install --upgrade pip
+          pip install platformio==6.2.0 esp-idf-size==2.3.2
 
       # The framework's libraries are rebuilt for custom_sdkconfig into
       # ~/.platformio/packages, and sdkconfig.defaults holds the hash the
       # platform compares to decide whether they need rebuilding again, so
       # the two are kept together. A change to either input file rebuilds.
+      # Only this job saves the cache; the others only read it, so two jobs
+      # never write the same key.
       - name: Cache the PlatformIO toolchain
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -73,31 +69,11 @@ jobs:
           key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'tools/pin_components.py') }}
           restore-keys: pio-${{ runner.os }}-
 
-      # Pinned exactly, never a range. clang-format in particular: Ubuntu ships
-      # 18 and macOS ships 21, and a formatter that disagrees between the two
-      # makes the format gate useless.
-      - name: Install the tools
-        run: |
-          python -m pip install --upgrade pip
-          pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.1 esp-idf-size==2.3.2
-
-      - name: Run every gate
-        run: tools/check.sh
-
-      # The browser tests' traces, kept only for a test that failed, so a
-      # failure here can be replayed with npx playwright show-trace.
-      - if: ${{ failure() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: web-test-traces
-          path: web/test-results
-          retention-days: 7
-          if-no-files-found: ignore
+      - name: Run the gates
+        run: tools/check.sh build size
 
       # The size of the image the build gate just made, for the comment that
-      # size-comment.yml posts on the pull request from a run of its own. It
-      # runs when another gate failed too, since the size is still worth
-      # seeing then.
+      # size-comment.yml posts on the pull request from a run of its own.
       #
       # esp-idf-size reads the link map. Its DRAM figure is the static part,
       # .data and .bss, out of the 124,580 bytes the linker has for it. That is
@@ -115,3 +91,154 @@ jobs:
           name: size-report
           path: size.json
           retention-days: 1
+
+  native:
+    name: native, unit tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned exactly, never a range.
+      - name: Install the tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio==6.2.0 gcovr==8.6
+
+      - name: Restore the PlatformIO toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            sdkconfig.defaults
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'tools/pin_components.py') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      # One call for both, since coverage reads the files the test run wrote.
+      - name: Run the gates
+        run: tools/check.sh test coverage
+
+  analysis:
+    name: static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned exactly, never a range.
+      - name: Install the tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio==6.2.0
+
+      - name: Restore the PlatformIO toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            sdkconfig.defaults
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'tools/pin_components.py') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Run the gate
+        run: tools/check.sh analysis
+
+  style:
+    name: format, fonts and english
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned exactly, never a range. clang-format in particular: Ubuntu ships
+      # 18 and macOS ships 21, and a formatter that disagrees between the two
+      # makes the format gate useless.
+      - name: Install the tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install clang-format==23.1.1
+
+      - name: Run the gates
+        run: tools/check.sh format fonts english
+
+  web:
+    name: web page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # Pinned exactly, never a range. clang-format in particular: Ubuntu ships
+      # 18 and macOS ships 21, and a formatter that disagrees between the two
+      # makes the format gate useless.
+      - name: Install the tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install clang-format==23.1.1
+
+      # The web page is built with Node and its browser tests run in Chromium.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.21.0"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install the web page's tools and its test browser
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the gate
+        run: tools/check.sh web
+
+      # The browser tests' traces, kept only for a test that failed, so a
+      # failure here can be replayed with npx playwright show-trace.
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-test-traces
+          path: web/test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The one check the master branch rules require, by this name. It runs
+  # even when a job before it failed, and fails unless every job passed.
+  gates:
+    name: build, test and check
+    needs: [firmware, native, analysis, style, web]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every gate job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done
