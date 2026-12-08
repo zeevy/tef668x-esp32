@@ -51,6 +51,8 @@ The firmware changes one setting inside the framework's own ESP-IDF libraries: H
 
 The rebuilt libraries replace the stock ones in PlatformIO's package folder. Another project on the same computer that uses the same platform without these settings puts the stock libraries back by itself, and the next build here rebuilds them again.
 
+The build also edits one file in that package folder, `libraries/WebServer/src/Parsing.cpp`, so the radio refuses a plain or url encoded POST body over 16 KB with 413 before it takes memory for it. `tools/patch_webserver.py` makes the edit. Its lines take effect only when the project has `core/web_limits.h`, so another project that uses WebServer, or a library such as WiFiManager, builds the stock library. If this project's build cannot find that header, it stops with an error instead of leaving the limit out.
+
 ## Build environments
 
 There are two build environments: `ats125` for the radio, and `native` for the tests. The `native` build holds the parts of the code that touch no hardware: `src/core/`, which is plain C and has all the radio's logic, the screen state builders that turn a radio reading into what a screen shows, the decoding of the tuner's replies, and the web server's record of its reply times. Many of the tests replay real readings taken off a radio: RDS groups, band sweeps and signal readings.
