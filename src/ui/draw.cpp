@@ -336,16 +336,26 @@ void uiSetSleepMark(UiSleepMark mark) {
   sSleepMark = mark;
 }
 
+static bool sKeyLockMark = false;
+
+void uiSetKeyLockMark(bool locked) {
+  sKeyLockMark = locked;
+}
+
 UiSleepMark uiSleepMark(void) {
-  return sSleepMark;
+  /* The last five minutes before sleep still show over the lock. */
+  return sKeyLockMark && sSleepMark != UI_SLEEP_SOON ? UI_SLEEP_LOCKED
+                                                     : sSleepMark;
 }
 
 bool uiShowSleepMark(lv_obj_t *o) {
-  const bool on = sSleepMark != UI_SLEEP_NONE;
+  const UiSleepMark mark = uiSleepMark();
+  const bool on = mark != UI_SLEEP_NONE;
   uiShowIf(o, on);
   if (on) {
     const Theme *t = themeCurrent();
-    uiSetColour(o, sSleepMark == UI_SLEEP_SOON ? t->radio : t->dead);
+    uiSetTextStatic(o, mark == UI_SLEEP_LOCKED ? ICON_LOCK : ICON_SLEEP);
+    uiSetColour(o, mark >= UI_SLEEP_SOON ? t->radio : t->dead);
   }
   return on;
 }
@@ -374,7 +384,7 @@ void uiFrameShow(UiFrame *f, const char *title, const char *context,
   /* The run never reaches the title: the context, the last word placed, is
    * cut to the room left between them, the sleep mark's place kept. */
   const int16_t sleepW =
-      sSleepMark != UI_SLEEP_NONE ? (int16_t)(UI_ICON_SIZE + UI_GAP) : 0;
+      uiSleepMark() != UI_SLEEP_NONE ? (int16_t)(UI_ICON_SIZE + UI_GAP) : 0;
   const int16_t titleEnd =
       (int16_t)(uiFrameTitleEnd(f) + (hasTitle ? UI_GAP : 0));
   char fit[48];
@@ -416,7 +426,7 @@ void uiFrameShow(UiFrame *f, const char *title, const char *context,
 const char *uiFitHeaderText(const char *text, int16_t w, int16_t left,
                             char *out, size_t cap) {
   const int16_t sleep =
-      sSleepMark != UI_SLEEP_NONE ? (int16_t)(UI_ICON_SIZE + UI_GAP) : 0;
+      uiSleepMark() != UI_SLEEP_NONE ? (int16_t)(UI_ICON_SIZE + UI_GAP) : 0;
   const int16_t page = sTouchMarks ? (int16_t)(UI_ICON_SIZE - 2) : 0;
   return uiFitText(text, &roboto_label,
                    (int16_t)(w - UI_MARGIN - left - sleep - page), out, cap);

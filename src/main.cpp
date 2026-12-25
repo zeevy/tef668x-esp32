@@ -616,7 +616,8 @@ void loop() {
      * between and be closed by the offer. */
     const bool busy = updateWouldInterrupt();
     updateCheckLoop(busy);
-    if (!busy && updateCheckTakeOffer()) {
+    /* On a locked radio nobody could answer the offer, so it waits. */
+    if (!busy && !inputKeyLocked() && updateCheckTakeOffer()) {
       (void)menuTaskOpenUpdateOffer();
     }
   }

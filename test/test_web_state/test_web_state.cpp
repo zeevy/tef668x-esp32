@@ -235,6 +235,11 @@ bool bandScanActive(void) {
   return false;
 }
 
+static bool sFakeKeysLocked = false;
+bool inputKeyLocked(void) {
+  return sFakeKeysLocked;
+}
+
 void inputStatusGet(InputStatus *out) {
   *out = InputStatus();
   out->keypadPresent = true;
@@ -937,6 +942,14 @@ static void a_touch_reading_comes_back_as_numbers(void) {
 
 /* With the Touch setting off the document says so, so counts that stand
  * still are not read as nobody touching. */
+static void the_key_lock_is_reported(void) {
+  TEST_ASSERT_EQUAL_INT('f', at(at(state(), "inp"), "lck").kind);
+  sFakeKeysLocked = true;
+  const Json doc = state();
+  sFakeKeysLocked = false;
+  TEST_ASSERT_EQUAL_INT('t', at(at(doc, "inp"), "lck").kind);
+}
+
 static void touch_turned_off_is_reported(void) {
   touchOn = false;
   const Json doc = state();
@@ -947,6 +960,7 @@ int main(int argc, char **argv) {
   (void)argc;
   (void)argv;
   UNITY_BEGIN();
+  RUN_TEST(the_key_lock_is_reported);
   RUN_TEST(the_reader_refuses_broken_json);
   RUN_TEST(the_whole_document_parses_as_one_object);
   RUN_TEST(the_band_and_the_frequency_are_reported);
