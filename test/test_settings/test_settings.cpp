@@ -2060,6 +2060,16 @@ static void pi_squelch_and_audio_cues_start_off_and_stray_bytes_read_as_off(
       settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
   TEST_ASSERT_EQUAL_UINT8(1, out.piSquelch);
   TEST_ASSERT_EQUAL_UINT8(2, out.audioCues);
+  /* Version 33 wrote nothing there, whatever the bytes hold. */
+  uint16_t version = 33;
+  source.piSquelch = 1;
+  memcpy((uint8_t *)&source + offsetof(Settings, version), &version,
+         sizeof(version));
+  TEST_ASSERT_TRUE(
+      settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.piSquelch);
+  TEST_ASSERT_EQUAL_UINT8(0, out.audioCues);
+  source.version = SETTINGS_VERSION;
   source.piSquelch = 9;
   source.audioCues = 3;
   TEST_ASSERT_TRUE(

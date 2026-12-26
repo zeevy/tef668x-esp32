@@ -62,12 +62,20 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
     return false;
   }
   bool cut = false;
-  if (view->band != was.band || view->freqKHz != was.freqKHz) {
+  /* Two presets may hold one frequency, and stepping between them is a move
+   * too. */
+  if (view->band != was.band || view->freqKHz != was.freqKHz ||
+      (view->preset != was.preset && view->preset != 0 && was.preset != 0)) {
     w->toSend = mode == CUES_MORSE;
     w->movedMs = nowMs;
     /* The frequency still sounding is the one just left. */
     cut = w->sent && (int32_t)(w->sentUntilMs - nowMs) > 0;
     w->sent = false;
+  }
+  /* The rest is counted from when the frequency could first be sent, so it
+   * follows a seek that was stopped, and leaves a closing menu its tones. */
+  if (view->quiet || view->menuOpen || view->typedLen != 0) {
+    w->movedMs = nowMs;
   }
   if (menuCue(&was, view, out) || typedCue(mode, &was, view, out)) {
     return true;
@@ -84,12 +92,7 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
     out->count = 0;
     return true;
   }
-  if (view->quiet) {
-    w->toSend = false;
-    return false;
-  }
-  if (!w->toSend || view->menuOpen || view->typedLen != 0 ||
-      (uint32_t)(nowMs - w->movedMs) < CUE_DIAL_REST_MS) {
+  if (!w->toSend || (uint32_t)(nowMs - w->movedMs) < CUE_DIAL_REST_MS) {
     return false;
   }
   w->toSend = false;

@@ -179,4 +179,4 @@ For using the radio without looking at it. Set **Controls > Audio Cues** to `Ton
 | A digit keyed | A tick, higher for a higher digit. In `Morse`, the digit itself |
 | The dial rests for 0.8 seconds, in `Morse` only | The frequency in Morse, without the point: `1064` for 106.4 MHz, `1566` for 1566 kHz. In MEM mode the preset number comes first |
 
-The Morse is at 20 words a minute. Moving the dial stops the Morse at once, and the new frequency is sent after the dial rests again. The tones also sound while a squelch holds the station back. A muted radio stays silent. Seeking, scanning and DX mode send no frequency.
+The Morse is at 20 words a minute. Moving the dial stops the Morse at once, and the new frequency is sent after the dial rests again. The tones also sound while a squelch holds the station back. A muted radio stays silent. The station is silent while the Morse plays. Nothing is sent while the radio seeks or scans or is in DX mode; after a seek or a scan the frequency you end on is sent.

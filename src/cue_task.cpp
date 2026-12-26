@@ -21,11 +21,21 @@ void cueTaskSetMode(uint8_t mode) {
 
 void cueTaskPoll(void) {
   static uint32_t sLookedMs = 0;
+  static Cue cue;
+  static bool sOn = false;
+  static bool sUnsent = false; /* The radio's queue was full. */
   if (sMode == CUES_OFF) {
+    if (sOn) {
+      /* Switched off while something was still being sent. */
+      cue.count = 0;
+      sOn = !radioPlayCue(&cue);
+    }
     /* Switched on again it starts afresh, with nothing to compare with. */
     sWatch.seen = false;
+    sUnsent = false;
     return;
   }
+  sOn = true;
   const uint32_t now = millis();
   if (now - sLookedMs < CUE_LOOK_MS) {
     return;
@@ -50,14 +60,21 @@ void cueTaskPoll(void) {
                     ? (uint8_t)(snap.memorySlot + 1)
                     : 0;
   view.tuneModeCount = TUNE_MODE_COUNT;
-  view.quiet =
-      snap.seeking || bandScanActive() || snap.settings.dxBandwidthKHz != 0;
+  /* A command in the queue ends a level sweep early, and the radio is muted
+   * through one, so nothing is sent while one runs. */
+  const bool sweeping = radioSweepBusy();
+  view.quiet = sweeping || snap.seeking || bandScanActive() ||
+               snap.settings.dxBandwidthKHz != 0;
   menuTaskCueView(&view);
   view.typedLen = (uint8_t)strlen(input.typed);
   view.typedLast = view.typedLen != 0 ? input.typed[view.typedLen - 1] : '0';
 
-  static Cue cue;
   if (cueWatch(&sWatch, sMode, &view, now, &cue)) {
-    radioPlayCue(&cue);
+    sUnsent = true;
+  }
+  if (sweeping) {
+    sUnsent = false;
+  } else if (sUnsent) {
+    sUnsent = !radioPlayCue(&cue);
   }
 }

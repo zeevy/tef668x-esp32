@@ -343,9 +343,11 @@ static bool squelchShuts(void) {
 }
 
 /* The same, less the time a tone is playing: a tone nobody can hear because
- * the station is squelched would be no use to the person who asked for it. */
+ * the station is squelched would be no use to the person who asked for it.
+ * Only once the generator is selected, or the lift would let the noise the
+ * squelch holds off through first. */
 static bool audioShut(void) {
-  return squelchShuts() && !sBeeping;
+  return squelchShuts() && !(sBeeping && sToneOn);
 }
 
 static void startCue(void) {
@@ -1360,7 +1362,8 @@ static void roundHear(RadioRound *r) {
     } else if (!hushWanted) {
       /* Not when a tone is what lifts a squelch: a ramp up from silence
        * would swallow the start of it. */
-      if ((sLastPushedMute && !(sBeeping && squelchShuts())) || sDucking) {
+      if ((sLastPushedMute && !(sBeeping && sToneOn && squelchShuts())) ||
+          sDucking) {
         /* Coming back. The fade up takes it from silence to the target over
          * the same length, so unmuting is a ramp as well rather than a step
          * from nothing to full. */
@@ -1428,7 +1431,11 @@ static void roundVolume(RadioRound *r) {
    * knob still works during one, and it already carries the AGC's gain: see
    * `agcTarget`, and the ramp above works against the same number. */
   const int8_t target = agcTarget(r, r->wanted.volumeDb);
-  r->heard.volumeDb = radioFadeVolume(target, millis() - sFadeFromMs, sFadeMs);
+  /* A tone is played at the full volume, or a band change's fade would leave
+   * its tick too quiet to hear. */
+  r->heard.volumeDb =
+      sBeeping ? target
+               : radioFadeVolume(target, millis() - sFadeFromMs, sFadeMs);
   /* Auto off's fade: from wherever the volume is down to the bottom, read
    * again each round so the knob and the AGC still act on it. Called off,
    * the sound comes back up over the unmute's ramp from where the fade had
@@ -1584,31 +1591,36 @@ static void roundPush(RadioRound *r) {
   r->settings = r->wanted;
 }
 
-/* The tone or gap the cue is at, sent when it changes. Checked every round
- * rather than waited out, so it never holds the queue. In a gap the generator
- * stays selected at its lowest level, so the station does not break in between
- * the parts of one cue.
+/* Send the tone or gap the cue is at, when it differs from what sounds. False
+ * once the cue is over. In a gap the generator stays selected at its lowest
+ * level, so the station does not break in between the parts of one cue. */
+static bool sendTone(void) {
+  uint16_t hz = 0;
+  const CuePart part = cueAt(&sCue, millis() - sCueFromMs, &hz);
+  if (part == CUE_DONE) {
+    return false;
+  }
+  const uint16_t want = part == CUE_TONE ? hz : 0;
+  if (!sToneOn || want != sToneHz) {
+    const uint16_t first = want != 0 ? want : RADIO_BEEP_HZ;
+    const uint16_t second = want != 0 && sBeepHz2 != 0 ? sBeepHz2 : first;
+    if (tef668xTone(true,
+                    want != 0 ? RADIO_BEEP_AMPLITUDE : RADIO_GAP_AMPLITUDE,
+                    first, second) == TEF668X_OK) {
+      sToneOn = true;
+      sToneHz = want;
+    }
+  }
+  return true;
+}
+
+/* The cue, moved on every round rather than waited out, so it never holds the
+ * queue.
  *
  * Not while hushed. The shutdown owns the bus from then on, and a tone is the
  * one thing here that would be heard. */
 static void roundTone(RadioRound *r) {
-  if (!sBeeping || sHushed) {
-    return;
-  }
-  uint16_t hz = 0;
-  const CuePart part = cueAt(&sCue, millis() - sCueFromMs, &hz);
-  if (part != CUE_DONE) {
-    const uint16_t want = part == CUE_TONE ? hz : 0;
-    if (!sToneOn || want != sToneHz) {
-      const uint16_t first = want != 0 ? want : RADIO_BEEP_HZ;
-      const uint16_t second = want != 0 && sBeepHz2 != 0 ? sBeepHz2 : first;
-      if (tef668xTone(true,
-                      want != 0 ? RADIO_BEEP_AMPLITUDE : RADIO_GAP_AMPLITUDE,
-                      first, second) == TEF668X_OK) {
-        sToneOn = true;
-        sToneHz = want;
-      }
-    }
+  if (!sBeeping || sHushed || sendTone()) {
     return;
   }
   /* A squelch the tone lifted goes back first, or the noise it holds off
@@ -2091,6 +2103,11 @@ static void radioTask(void *arg) {
       r->wanted.freqKHz = radioChannelNext(&r->wanted, &sPlan, sSeek.up);
     }
     roundPickProbe(r);
+    /* A new cue selects the generator before anything lifts a squelch for
+     * it. */
+    if (sBeeping && !sToneOn && !sHushed) {
+      (void)sendTone();
+    }
     roundHear(r);
     roundVolume(r);
     roundPush(r);

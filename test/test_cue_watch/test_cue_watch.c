@@ -135,24 +135,36 @@ static void moving_on_stops_a_frequency_and_sends_the_new_one(void) {
   TEST_ASSERT_FALSE(look(CUES_MORSE, 60000));
 }
 
+static void two_presets_on_one_frequency_are_both_sent(void) {
+  look(CUES_MORSE, 0);
+  v.preset = 1;
+  look(CUES_MORSE, 1);
+  v.preset = 2;
+  look(CUES_MORSE, 2);
+  TEST_ASSERT_TRUE(look(CUES_MORSE, 2000));
+}
+
 static void seeking_and_the_menu_send_no_frequency(void) {
   look(CUES_MORSE, 0);
   v.quiet = true;
   v.freqKHz = 100000;
   look(CUES_MORSE, 1);
+  TEST_ASSERT_FALSE(look(CUES_MORSE, 5000));
+  /* A seek stopped where it stands is sent after the rest. */
   v.quiet = false;
-  TEST_ASSERT_FALSE(look(CUES_MORSE, 2000));
+  TEST_ASSERT_FALSE(look(CUES_MORSE, 5001));
+  TEST_ASSERT_TRUE(look(CUES_MORSE, 5000 + CUE_DIAL_REST_MS));
   v.freqKHz = 101000;
-  look(CUES_MORSE, 3000);
+  look(CUES_MORSE, 20000);
   v.menuOpen = true;
-  look(CUES_MORSE, 3001);
-  TEST_ASSERT_FALSE(look(CUES_MORSE, 9000));
-  look(CUES_TONES, 9001);
-  v.freqKHz = 102000;
-  look(CUES_TONES, 9002);
+  look(CUES_MORSE, 20001);
+  TEST_ASSERT_FALSE(look(CUES_MORSE, 29000));
+  /* Closing sounds its tones first and the frequency after them. */
   v.menuOpen = false;
-  look(CUES_TONES, 9003);
-  TEST_ASSERT_FALSE(look(CUES_TONES, 20000));
+  TEST_ASSERT_TRUE(look(CUES_MORSE, 29001));
+  TEST_ASSERT_EQUAL_UINT8(2, c.count);
+  TEST_ASSERT_FALSE(look(CUES_MORSE, 29002));
+  TEST_ASSERT_TRUE(look(CUES_MORSE, 29000 + CUE_DIAL_REST_MS));
 }
 
 int main(void) {
@@ -165,6 +177,7 @@ int main(void) {
   RUN_TEST(am_and_two_decimals_read_as_the_dial_does);
   RUN_TEST(a_preset_gives_its_number_first);
   RUN_TEST(moving_on_stops_a_frequency_and_sends_the_new_one);
+  RUN_TEST(two_presets_on_one_frequency_are_both_sent);
   RUN_TEST(seeking_and_the_menu_send_no_frequency);
   return UNITY_END();
 }

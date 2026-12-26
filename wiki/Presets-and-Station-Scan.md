@@ -45,7 +45,7 @@ Switch it on at **FM Reception > PI Squelch**. Then in MEM mode, a preset is sil
 
 - It works only on FM, in MEM mode, with the RDS decoder on.
 - A preset with no PI stored plays as usual. A preset learns its PI when it is saved while the radio is on that station.
-- The sound returns once the ID is heard, usually in under a second, longer on a weak station. It stops again when the ID changes, or when RDS is lost for 3 seconds.
+- The sound returns once the ID is heard, usually within a few seconds, longer on a weak station. It stops again when the ID changes, or when RDS is lost for 3 seconds.
 - While it holds the sound back, the volume in the volume tile turns grey.
 
 ## Saving and changing presets
