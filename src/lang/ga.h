@@ -78,11 +78,11 @@
   X(MENU_NEW_PIN, "PIN nua") \
   X(MENU_FMT_DIGIT_OF, "Digit %u as %u") \
   X(MENU_STATUS, "Stádas ceangail") \
+  X(MENU_FIXED, "Socraithe") \
   X(MENU_WEB_SERVER, "Freastalaí gréasáin") \
   X(MENU_FMT_PC_CONNECTED, "%u ceangailte") \
   X(MENU_WEB_ADDRESS, "Seoladh gréasáin") \
   X(MENU_IP_ADDRESS, "Seoladh IP") \
-  X(MENU_FIXED, "Socraithe") \
   X(MENU_WI_FI_NAME, "Líonra Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Ainm hotspot") \
   X(MENU_MAC, "Seoladh MAC") \

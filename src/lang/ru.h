@@ -80,11 +80,11 @@
   X(MENU_FMT_DIGIT_OF, "Цифра %u из %u") \
   X(MENU_STATUS, "Состояние") \
   X(MENU_HOTSPOT, "Точка доступа") \
+  X(MENU_FIXED, "Вручную") \
   X(MENU_WEB_SERVER, "Веб-сервер") \
   X(MENU_FMT_PC_CONNECTED, "Подключено: %u") \
   X(MENU_WEB_ADDRESS, "Веб-адрес") \
   X(MENU_IP_ADDRESS, "IP-адрес") \
-  X(MENU_FIXED, "Вручную") \
   X(MENU_WI_FI_NAME, "Сеть Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Точка доступа") \
   X(MENU_MAC, "MAC-адрес") \

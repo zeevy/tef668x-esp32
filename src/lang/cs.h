@@ -77,11 +77,11 @@
   X(MENU_NEW_PIN, "Nový PIN") \
   X(MENU_FMT_DIGIT_OF, "Číslice %u z %u") \
   X(MENU_STATUS, "Stav připojení") \
+  X(MENU_FIXED, "Pevná") \
   X(MENU_WEB_SERVER, "Webový server") \
   X(MENU_FMT_PC_CONNECTED, "Připojeno: %u") \
   X(MENU_WEB_ADDRESS, "Webová adresa") \
   X(MENU_IP_ADDRESS, "IP adresa") \
-  X(MENU_FIXED, "Pevná") \
   X(MENU_WI_FI_NAME, "Síť Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Název hotspotu") \
   X(MENU_MAC, "MAC adresa") \

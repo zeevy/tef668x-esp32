@@ -12,7 +12,7 @@ const PARTS = [
 
 export function IpForm({ stored, set, done }) {
   const [fixed, setFixed] = useState(!!stored.fip);
-  const [parts, setParts] = useState(() => Object.fromEntries(PARTS.map(([key]) => [key, (stored.fip && stored[key]) || stored[`n${key}`] || (stored[key] ?? '')])));
+  const [parts, setParts] = useState(() => Object.fromEntries(PARTS.map(([key]) => [key, stored.fip ? (stored[key] ?? '') : stored[`n${key}`] || (stored[key] ?? '')])));
   async function save(e) {
     e.preventDefault();
     const fields = fixed ? { fip: 1, ...parts } : { fip: 0 };
@@ -29,7 +29,7 @@ export function IpForm({ stored, set, done }) {
         PARTS.map(([key, name, hint]) => (
           <label class="grid gap-1">
             <span class="label">{name}</span>
-            <input class={INPUT} value={parts[key]} placeholder={hint} inputMode="decimal" autocomplete="off" spellcheck={false} maxLength={15} onInput={(e) => setParts({ ...parts, [key]: e.currentTarget.value.trim() })} />
+            <input class={INPUT} value={parts[key]} placeholder={hint} autocomplete="off" spellcheck={false} maxLength={15} onInput={(e) => setParts({ ...parts, [key]: e.currentTarget.value.trim() })} />
           </label>
         ))}
       <Button type="submit" icon="wifi">

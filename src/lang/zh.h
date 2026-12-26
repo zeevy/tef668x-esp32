@@ -80,11 +80,11 @@
   X(MENU_FMT_DIGIT_OF, "第%u/%u位") \
   X(MENU_STATUS, "连接状态") \
   X(MENU_HOTSPOT, "热点") \
+  X(MENU_FIXED, "固定") \
   X(MENU_WEB_SERVER, "网页服务") \
   X(MENU_FMT_PC_CONNECTED, "已连接%u台") \
   X(MENU_WEB_ADDRESS, "网页地址") \
   X(MENU_IP_ADDRESS, "IP地址") \
-  X(MENU_FIXED, "固定") \
   X(MENU_WI_FI_NAME, "Wi-Fi网络") \
   X(MENU_HOTSPOT_NAME, "热点网络") \
   X(MENU_MAC, "MAC地址") \

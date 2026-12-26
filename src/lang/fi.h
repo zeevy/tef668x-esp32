@@ -78,11 +78,11 @@
   X(MENU_NEW_PIN, "Uusi PIN") \
   X(MENU_FMT_DIGIT_OF, "Numero %u/%u") \
   X(MENU_STATUS, "Yhteyden tila") \
+  X(MENU_FIXED, "Kiinteä") \
   X(MENU_WEB_SERVER, "Web-palvelin") \
   X(MENU_FMT_PC_CONNECTED, "%u yhdistetty") \
   X(MENU_WEB_ADDRESS, "Verkko-osoite") \
   X(MENU_IP_ADDRESS, "IP-osoite") \
-  X(MENU_FIXED, "Kiinteä") \
   X(MENU_WI_FI_NAME, "Wi-Fi-verkko") \
   X(MENU_HOTSPOT_NAME, "Hotspotin nimi") \
   X(MENU_MAC, "MAC-osoite") \

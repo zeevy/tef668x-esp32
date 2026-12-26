@@ -242,3 +242,15 @@ test('a fixed address starts from the one in use, and Auto sends only the switch
   await form.getByRole('button', { name: 'Save' }).click();
   expect(await sent).toBe('fip=0');
 });
+
+test('a fixed address with no DNS server of its own keeps it empty', async ({ page }) => {
+  const now = { ip: '192.168.1.50', msk: '255.255.255.0', gwy: '192.168.1.1', dns: '', fip: 1, nip: '192.168.1.50', nmsk: '255.255.255.0', ngwy: '192.168.1.1', ndns: '192.168.1.1' };
+  await radio(page, { settings: now });
+  await page.goto('/#network');
+  await page.getByRole('button', { name: 'Change' }).nth(1).click();
+  const form = page.getByRole('dialog');
+  await expect(form.getByLabel('DNS server')).toHaveValue('');
+  const sent = nextPost(page, '/api/settings');
+  await form.getByRole('button', { name: 'Save' }).click();
+  expect(await sent).toBe('fip=1&ip=192.168.1.50&msk=255.255.255.0&gwy=192.168.1.1&dns=');
+});

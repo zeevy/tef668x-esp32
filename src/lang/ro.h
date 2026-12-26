@@ -76,11 +76,11 @@
   X(MENU_NEW_PIN, "PIN nou") \
   X(MENU_FMT_DIGIT_OF, "Cifra %u din %u") \
   X(MENU_STATUS, "Stare conexiune") \
+  X(MENU_FIXED, "Fixă") \
   X(MENU_WEB_SERVER, "Server web") \
   X(MENU_FMT_PC_CONNECTED, "Conectați: %u") \
   X(MENU_WEB_ADDRESS, "Adresă web") \
   X(MENU_IP_ADDRESS, "Adresă IP") \
-  X(MENU_FIXED, "Fixă") \
   X(MENU_WI_FI_NAME, "Rețea Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Nume hotspot") \
   X(MENU_MAC, "Adresă MAC") \

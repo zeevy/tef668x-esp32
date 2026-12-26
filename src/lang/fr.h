@@ -78,11 +78,11 @@
   X(MENU_NEW_PIN, "Nouveau PIN") \
   X(MENU_FMT_DIGIT_OF, "Chiffre %u/%u") \
   X(MENU_STATUS, "État connexion") \
+  X(MENU_FIXED, "Fixe") \
   X(MENU_WEB_SERVER, "Serveur web") \
   X(MENU_FMT_PC_CONNECTED, "Connectés: %u") \
   X(MENU_WEB_ADDRESS, "Adresse web") \
   X(MENU_IP_ADDRESS, "Adresse IP") \
-  X(MENU_FIXED, "Fixe") \
   X(MENU_WI_FI_NAME, "Réseau Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Nom du hotspot") \
   X(MENU_MAC, "Adresse MAC") \

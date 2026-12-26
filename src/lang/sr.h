@@ -66,10 +66,10 @@
   X(MENU_KEY_BEEPS, "Zvuk tastera") \
   X(MENU_BAND_EDGE_BEEP, "Zvuk kraja opsega") \
   X(MENU_START_CHIME, "Zvuk pri startu") \
-  X(MENU_AUDIO_CUES, "Звучни сигнали") \
-  X(MENU_TONES, "Тонови") \
-  X(MENU_MORSE, "Морзе") \
-  X(MENU_PI_SQUELCH, "PI сквелч") \
+  X(MENU_AUDIO_CUES, "Zvučni signali") \
+  X(MENU_TONES, "Tonovi") \
+  X(MENU_MORSE, "Morze") \
+  X(MENU_PI_SQUELCH, "PI skvelč") \
   X(MENU_KEYPAD_TIMEOUT, "Vreme za unos") \
   X(MENU_TOUCH, "Dodir") \
   X(MENU_CALIBRATE_TOUCH, "Kalibracija dodira") \
@@ -77,11 +77,11 @@
   X(MENU_NEW_PIN, "Novi PIN") \
   X(MENU_FMT_DIGIT_OF, "Cifra %u od %u") \
   X(MENU_STATUS, "Status veze") \
+  X(MENU_FIXED, "Fiksna") \
   X(MENU_WEB_SERVER, "Web server") \
   X(MENU_FMT_PC_CONNECTED, "Povezano: %u") \
   X(MENU_WEB_ADDRESS, "Web adresa") \
   X(MENU_IP_ADDRESS, "IP adresa") \
-  X(MENU_FIXED, "Fiksna") \
   X(MENU_WI_FI_NAME, "Wi-Fi mreža") \
   X(MENU_HOTSPOT_NAME, "Ime hotspota") \
   X(MENU_MAC, "MAC adresa") \

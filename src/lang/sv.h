@@ -75,11 +75,11 @@
   X(MENU_NEW_PIN, "Ny PIN") \
   X(MENU_FMT_DIGIT_OF, "Siffra %u av %u") \
   X(MENU_STATUS, "Anslutningsstatus") \
+  X(MENU_FIXED, "Fast") \
   X(MENU_WEB_SERVER, "Webbserver") \
   X(MENU_FMT_PC_CONNECTED, "Anslutna: %u") \
   X(MENU_WEB_ADDRESS, "Webbadress") \
   X(MENU_IP_ADDRESS, "IP-adress") \
-  X(MENU_FIXED, "Fast") \
   X(MENU_WI_FI_NAME, "Wi-Fi-nätverk") \
   X(MENU_HOTSPOT_NAME, "Hotspotnamn") \
   X(MENU_MAC, "MAC-adress") \

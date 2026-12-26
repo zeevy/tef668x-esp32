@@ -79,11 +79,11 @@
   X(MENU_NEW_PIN, "Νέο PIN") \
   X(MENU_FMT_DIGIT_OF, "Ψηφίο %u από %u") \
   X(MENU_STATUS, "Κατάσταση") \
+  X(MENU_FIXED, "Σταθερή") \
   X(MENU_WEB_SERVER, "Διακομιστής web") \
   X(MENU_FMT_PC_CONNECTED, "Συνδεδεμένοι: %u") \
   X(MENU_WEB_ADDRESS, "Διεύθυνση web") \
   X(MENU_IP_ADDRESS, "Διεύθυνση IP") \
-  X(MENU_FIXED, "Σταθερή") \
   X(MENU_WI_FI_NAME, "Δίκτυο Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Όνομα hotspot") \
   X(MENU_MAC, "Διεύθυνση MAC") \
