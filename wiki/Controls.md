@@ -70,7 +70,7 @@ Hold BAND on FM or OIRT to open them. They always open on the first page, and th
 | Control | Tap or turn | Hold |
 |---|---|---|
 | Tuning knob, turn | The next or previous page | |
-| Tuning knob, press | Nothing | Closes the RDS pages |
+| Tuning knob, press | On page 3, starts picking a frequency, then tunes to it. Nothing on the other pages | Stops picking, else closes the RDS pages |
 | BAND | Nothing | Closes the RDS pages |
 | BW | The next filter width. Over DX mode, DX mode's width, and only when the DX page is under the RDS pages | The bandwidth page |
 | MODE | Closes the RDS pages | The menu |

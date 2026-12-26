@@ -555,6 +555,17 @@ static void showNetworks(const ScreenRds *r, const Theme *t) {
   }
 }
 
+/* The picked tile or row is ringed in the radio colour, over the border
+ * every slot has. */
+static void showPick(const ScreenRds *r, const Theme *t) {
+  for (uint8_t i = 0; i < SCREEN_RDS_PICKS; i++) {
+    lv_obj_t *o = i < SCREEN_RDS_AF ? sAfTile[i] : sEonTile[i - SCREEN_RDS_AF];
+    const bool on = r->pick == (int8_t)i;
+    lv_obj_set_style_border_width(o, on ? 2 : 1, 0);
+    uiSetBorderColour(o, on ? t->radio : t->rule);
+  }
+}
+
 /* ----------------------------------------------------- page 4, decoder */
 
 /*
@@ -875,6 +886,7 @@ void screenRdsShow(const ScreenRds *rds) {
     showText(rds);
   } else if (page == 2) {
     showNetworks(rds, t);
+    showPick(rds, t);
   } else {
     showDecoder(rds, t);
   }
@@ -887,6 +899,24 @@ void screenRdsEnd(void) {
   uiDropRoot(&sRds);
   sBody = NULL;
   sBuilt = -1;
+}
+
+int screenRdsPlaceAt(int16_t x, int16_t y) {
+  for (int i = 0; i < SCREEN_RDS_AF; i++) {
+    const int left = UI_MARGIN + (i % 4) * P3_AF_PITCH_X;
+    const int top = P3_AF_Y + (i / 4) * P3_AF_PITCH_Y;
+    if (x >= left && x < left + P3_AF_PITCH_X && y >= top &&
+        y < top + P3_AF_PITCH_Y) {
+      return i;
+    }
+  }
+  for (int i = 0; i < SCREEN_RDS_EON; i++) {
+    const int top = P3_EON_Y + i * P3_EON_PITCH;
+    if (y >= top && y < top + P3_EON_PITCH) {
+      return SCREEN_RDS_AF + i;
+    }
+  }
+  return -1;
 }
 
 int screenRdsZones(TouchZone *out, int max) {

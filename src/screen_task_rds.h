@@ -16,4 +16,15 @@
  * be read. */
 void screenTaskRdsDraw(uint8_t page);
 
+/* Picking a frequency off page 3, on the page last drawn. Start is false on
+ * another page and with nothing to pick. Take gives the frequency picked in
+ * kHz and ends the pick, or 0 when it is no longer listed; TakeAt gives the
+ * frequency of a place a finger touched. */
+bool screenTaskRdsPickStart(void);
+bool screenTaskRdsPickOn(void);
+void screenTaskRdsPickTurn(int32_t clicks);
+void screenTaskRdsPickStop(void);
+uint32_t screenTaskRdsPickTake(void);
+uint32_t screenTaskRdsPickTakeAt(int place);
+
 #endif /* SCREEN_TASK_RDS_H */

@@ -61,6 +61,8 @@ A field with nothing received shows `-`.
 
 `None heard` shows when a list is empty.
 
+To tune to one of these frequencies, press the tuning knob. A ring shows on the first one. Turn to move it, and press the knob or ENTER to tune. The radio then goes back to the screen it came from. Hold the knob to stop picking. With touch, tap a frequency or a station row. A station row tunes to its first frequency.
+
 ## Page 4, Decoder
 
 ![RDS page 4, Decoder](https://raw.githubusercontent.com/zeevy/tef668x-esp32/master/assets/screens/rds-decoder.png)

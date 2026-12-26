@@ -19,6 +19,70 @@
 /*
  * Fill the RDS screen in from the radio, and draw it.
  */
+static RdsPick sPick;
+static uint8_t sShownPage = 0;
+
+/* The networks page's list as it is now. 0 with no snapshot. */
+static uint8_t pickList(uint32_t *khz, uint8_t *place) {
+  static RadioSnapshot snap;
+  if (sShownPage != 2 || !radioGetSnapshot(&snap)) {
+    return 0;
+  }
+  return screenRdsPickList(&snap.rds, khz, place);
+}
+
+bool screenTaskRdsPickStart(void) {
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  const uint8_t n = pickList(khz, place);
+  if (!rdsPickOpen(&sPick, khz, n)) {
+    return false;
+  }
+  screenTaskRdsDraw(sShownPage);
+  return true;
+}
+
+bool screenTaskRdsPickOn(void) {
+  return sPick.on;
+}
+
+void screenTaskRdsPickTurn(int32_t clicks) {
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  const uint8_t n = pickList(khz, place);
+  rdsPickTurn(&sPick, khz, n, clicks);
+  screenTaskRdsDraw(sShownPage);
+}
+
+void screenTaskRdsPickStop(void) {
+  rdsPickClose(&sPick);
+}
+
+uint32_t screenTaskRdsPickTake(void) {
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  const uint8_t n = pickList(khz, place);
+  const int at = rdsPickIndex(&sPick, khz, n);
+  if (at < 0) {
+    return 0;
+  }
+  rdsPickClose(&sPick);
+  return khz[at];
+}
+
+uint32_t screenTaskRdsPickTakeAt(int place) {
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t places[SCREEN_RDS_PICKS];
+  const uint8_t n = pickList(khz, places);
+  for (uint8_t i = 0; i < n; i++) {
+    if (places[i] == place) {
+      rdsPickClose(&sPick);
+      return khz[i];
+    }
+  }
+  return 0;
+}
+
 void screenTaskRdsDraw(uint8_t page) {
   RadioSnapshot snap;
   if (!radioGetSnapshot(&snap)) {
@@ -30,7 +94,12 @@ void screenTaskRdsDraw(uint8_t page) {
   ScreenRdsInputs in;
   memset(&in, 0, sizeof(in));
   in.rds = &snap.rds;
+  sShownPage = page;
+  if (page != 2) {
+    rdsPickClose(&sPick);
+  }
   in.page = page;
+  in.pick = &sPick;
   in.region = screenTaskRdsRegion();
   in.reading = radioSeekReading(&snap.quality, snap.qualityValid);
   in.presetSlot = snap.memorySlot;

@@ -194,6 +194,30 @@ static void fillNetworks(const RdsInfo *r, ScreenRds *view) {
   }
 }
 
+uint8_t screenRdsPickList(const RdsInfo *r, uint32_t *khz, uint8_t *place) {
+  uint8_t n = 0;
+  const uint8_t shown =
+      r->afCount > SCREEN_RDS_AF ? SCREEN_RDS_AF - 1 : r->afCount;
+  for (uint8_t i = 0; i < shown; i++) {
+    khz[n] = r->afKHz[i];
+    place[n++] = i;
+  }
+  uint8_t row = 0;
+  for (uint8_t i = 0; i < r->eonCount && row < SCREEN_RDS_EON; i++) {
+    const RdsEon *e = &r->eon[i];
+    if (e->heard < 2) {
+      continue;
+    }
+    const uint32_t first = e->afCount > 0 ? rdsAfCodeKHz(e->afCode[0]) : 0;
+    if (first != 0) {
+      khz[n] = first;
+      place[n++] = (uint8_t)(SCREEN_RDS_AF + row);
+    }
+    row++;
+  }
+  return n;
+}
+
 /* Page 4: the decoder's last minute. */
 static void fillDecoder(const RdsInfo *r, ScreenRds *view) {
   static char rate[12];
@@ -304,5 +328,10 @@ void screenRdsStateBuild(const ScreenRdsInputs *in, ScreenRds *out) {
   fillPreset(in, out);
   fillText(in->rds, out);
   fillNetworks(in->rds, out);
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  const uint8_t picks = screenRdsPickList(in->rds, khz, place);
+  const int at = in->pick != NULL ? rdsPickIndex(in->pick, khz, picks) : -1;
+  out->pick = at >= 0 ? (int8_t)place[at] : (int8_t)-1;
   fillDecoder(in->rds, out);
 }
