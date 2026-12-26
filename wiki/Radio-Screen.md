@@ -31,7 +31,7 @@ From top to bottom:
 
 | Item | What it shows |
 |---|---|
-| Name line | One of these, in this order: a short message for 1.5 seconds (such as `Logged 106.40`), the station's RDS name, the preset's name, or `---` |
+| Name line | One of these, in this order: a short message for 1.5 seconds (such as `Logged 106.40`), the station's RDS name, the preset's name, on LW, MW and SW the station the [schedule](#station-names-on-lw-mw-and-sw) lists, or `---` |
 | Frequency | FM and OIRT in MHz with two decimals, `106.40`. AM bands in kHz, `738` |
 | Preset | `P12` above the unit, when the frequency is a stored preset |
 | Unit | `MHz` or `kHz` |
@@ -39,6 +39,15 @@ From top to bottom:
 | Level | The signal level in dBµV, as a whole number |
 
 While you type a frequency, the digits show in place of the frequency, for example `104-`, and the preset number and unit are hidden.
+
+## Station names on LW, MW and SW
+
+AM stations send no name. The radio can show one from the [EiBi schedule](http://www.eibispace.de/), a list of who broadcasts on which frequency and when.
+
+1. Download the current file from the EiBi site, such as `sked-b26.csv`. A new one comes out each season, in March and in October.
+2. On the [web page](Web-Page.md#system), open System and choose the file under Station list.
+
+The name line then shows the station listed for that frequency at this hour. `+2` after it means two more stations are listed at the same time, so what you hear may be one of those. It shows once the dial has rested for a moment, only when the radio has the time from the network, and only when the preset has no name of its own. Letters outside plain English show as `?`. Lines for special days, such as one Saturday a month, are left out.
 
 ## 3. Text line
 

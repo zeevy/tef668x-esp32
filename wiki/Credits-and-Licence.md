@@ -35,3 +35,7 @@ The TEF668x tuner has no usable firmware of its own, so the radio writes NXP's p
 ## Trademarks
 
 NXP and TEF668x belong to NXP Semiconductors. ESP32 belongs to Espressif Systems. This project is not made by or linked to either of them, or to the makers of the ATS-125.
+
+## Station list
+
+The radio does not come with a station list. The EiBi schedule you can send to it is by Eike Bierwirth, from [eibispace.de](http://www.eibispace.de/), and free to download, use, copy and share.

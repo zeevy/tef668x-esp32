@@ -84,6 +84,7 @@ void webApiSettingsRoutes(WebContext *web);
 void webApiPresetsRoutes(WebContext *web);
 
 /* The `/api` routes of web_api_log.cpp. */
+void webApiScheduleRoutes(WebContext *web);
 void webApiLogRoutes(WebContext *web);
 
 /* The `/api` routes of web_api_screen.cpp. */

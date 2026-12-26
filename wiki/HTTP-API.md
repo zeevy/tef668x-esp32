@@ -591,6 +591,14 @@ Saved. It will come up on 106.40 MHz, squelch Off.
 
 `/auth`, `/update`, `/update/install`, `/reboot`, `/setpin` and `/wifi` answer as the API does: one line of plain text, with the status code saying how it went. A right PIN on `/auth` gets 200 `Signed in.` with the session cookie, and a call without a session gets 403 `Enter the access PIN first.`
 
+## Station list
+
+| Call | PIN | What it does |
+|---|---|---|
+| `GET /api/schedule` | No | `{"size":488257,"us":14783}`: the bytes held, 0 for none, and how long the last lookup took in microseconds |
+| `POST /api/schedule` | Yes | Takes an EiBi `sked` CSV file as a multipart upload. Answers `Schedule saved.`, 400 for another file, 413 above 900 KB |
+| `POST /api/schedule/delete` | Yes | Removes the file |
+
 ## For measuring
 
 These are used to measure the radio and are not needed for everyday use: `POST /api/seek/settle` (tune, wait and read the signal several times), `GET` and `POST /api/afcheck` (read one channel over and over), `POST /api/pot` (teach the radio the ends of the volume knob), `GET /api/dx/timing.csv` (how long RDS took to lock on each DX scan channel), and `GET /api/rds/raw` (the last raw RDS groups):

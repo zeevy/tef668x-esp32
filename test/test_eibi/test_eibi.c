@@ -32,11 +32,21 @@ static void the_header_is_known(void) {
 
 static void the_name_is_the_fifth_field(void) {
   char name[EIBI_NAME_LEN + 1];
-  TEST_ASSERT_TRUE(eibiLineOnAir(
-      "9500;1100-1300;;CHN;China Radio Int.;E;SAs;;1;;", 9500, &MON_NOON, name));
+  TEST_ASSERT_TRUE(
+      eibiLineOnAir("9500;1100-1300;;CHN;China Radio Int.;E;SAs;;1;;", 9500,
+                    &MON_NOON, name));
   TEST_ASSERT_EQUAL_STRING("China Radio Int.", name);
   TEST_ASSERT_FALSE(eibiLineOnAir("9505;1100-1300;;CHN;China;E;SAs;;1;;", 9500,
                                   &MON_NOON, name));
+}
+
+static void a_letter_outside_ascii_is_a_question_mark(void) {
+  char name[EIBI_NAME_LEN + 1];
+  TEST_ASSERT_TRUE(
+      eibiLineOnAir("9500;0000-2400;;X;R\xe1"
+                    "dio;E;;;1;;",
+                    9500, &MON_NOON, name));
+  TEST_ASSERT_EQUAL_STRING("R?dio", name);
 }
 
 static void half_a_kilohertz_either_way_is_the_same_channel(void) {
@@ -178,6 +188,7 @@ int main(void) {
   UNITY_BEGIN();
   RUN_TEST(the_header_is_known);
   RUN_TEST(the_name_is_the_fifth_field);
+  RUN_TEST(a_letter_outside_ascii_is_a_question_mark);
   RUN_TEST(half_a_kilohertz_either_way_is_the_same_channel);
   RUN_TEST(the_window_starts_on_its_minute_and_ends_before_it);
   RUN_TEST(a_window_over_midnight);

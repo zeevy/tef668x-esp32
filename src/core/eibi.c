@@ -111,8 +111,7 @@ static bool onDay(const char *s, size_t len, uint8_t weekday) {
     if (a == 0 || b == 0) {
       return false;
     }
-    return a <= b ? weekday >= a && weekday <= b
-                  : weekday >= a || weekday <= b;
+    return a <= b ? weekday >= a && weekday <= b : weekday >= a || weekday <= b;
   }
   /* A list, with commas or without: "Tu,Th", "SaSu". */
   bool hit = false;
@@ -175,7 +174,11 @@ bool eibiLineOnAir(const char *line, uint32_t khz, const EibiTime *when,
   if (len > EIBI_NAME_LEN) {
     len = EIBI_NAME_LEN;
   }
-  memcpy(name, s, len);
+  /* The file is not UTF-8, so anything past plain ASCII is shown as a
+   * question mark rather than as a broken letter. */
+  for (size_t i = 0; i < len; i++) {
+    name[i] = s[i] >= ' ' && s[i] <= '~' ? s[i] : '?';
+  }
   name[len] = '\0';
   return true;
 }

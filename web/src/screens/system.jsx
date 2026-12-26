@@ -90,8 +90,62 @@ export function System() {
           <FromFile onSent={() => goneFor('Written. The radio restarts into it.')} />
         </SettingRow>
       </Card>
+      <Schedule />
       {asking && <Ask title={asks[asking][0]} text={asks[asking][1]} no="Not now" yes={asks[asking][2]} onYes={asks[asking][3]} onClose={() => setAsking(null)} />}
     </div>
+  );
+}
+
+// The broadcast schedule that names stations on LW, MW and SW.
+function Schedule() {
+  const [size, setSize] = useState(null);
+  const [sending, setSending] = useState(false);
+  async function read() {
+    try {
+      const res = await fetch('/api/schedule');
+      if (res.ok) setSize((await res.json()).size);
+    } catch {
+      // Not known while the radio does not answer.
+    }
+  }
+  useEffect(() => {
+    read();
+  }, []);
+  async function send(file) {
+    const form = new FormData();
+    form.append('file', file);
+    setSending(true);
+    try {
+      say(await upload('/api/schedule', form));
+    } catch (e) {
+      refused(e);
+    }
+    setSending(false);
+    read();
+  }
+  async function remove() {
+    try {
+      await upload('/api/schedule/delete', new FormData());
+    } catch (e) {
+      refused(e);
+    }
+    read();
+  }
+  return (
+    <Card title="Station list">
+      <SettingRow icon="upload" title="EiBi schedule" note={size ? `${Math.round(size / 1024)} KB held. Names show on LW, MW and SW.` : 'A sked file from eibispace.de, such as sked-b26.csv'}>
+        <div class="grid gap-2">
+          <FileButton accept=".csv" label="Schedule file" onFile={send}>
+            <span>{sending ? 'Sending' : 'Choose a file'}</span>
+          </FileButton>
+          {size > 0 && (
+            <Button kind="secondary" onClick={remove}>
+              Remove
+            </Button>
+          )}
+        </div>
+      </SettingRow>
+    </Card>
   );
 }
 

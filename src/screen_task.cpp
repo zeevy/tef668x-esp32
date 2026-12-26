@@ -1,8 +1,10 @@
 /* Implementation of the screen glue. */
 #include "screen_task.h"
+
 #include "debug_log.h"
 #include "drivers/settings_nvs.h"
 #include "dx_task.h"
+#include "schedule_name.h"
 #include "screen_bw_state.h"
 #include "screen_state.h"
 #include "screen_task_dx.h"
@@ -2312,6 +2314,7 @@ void screenTaskPoll(void) {
   memset(&in, 0, sizeof(in));
   in.snap = &snap;
   in.planValid = radioTaskPlan(&in.plan);
+  in.scheduleName = scheduleName(snap.settings.freqKHz);
   in.readChannel = memoryStoreRead;
   in.memoryGeneration = memoryStoreGeneration();
   InputStatus input;
