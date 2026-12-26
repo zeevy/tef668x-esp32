@@ -42,7 +42,7 @@ static WebContext *sWeb = NULL;
 static NetworkClient sPages[LIVE_PAGES_MAX];
 static uint32_t sRefused = 0;
 static uint32_t sLongestMs = 0;
-static uint32_t sNextMs = 0;
+static uint32_t sSentMs = 0;
 
 static bool isOpen(const NetworkClient &page) {
   return page.fd() >= 0;
@@ -154,10 +154,11 @@ void webLiveLoop(void) {
   const uint32_t now = millis();
   /* A level sweep the request just served asked for may start reading at
    * once: nothing goes out until it has finished. */
-  if (readPages() == 0 || radioSweepBusy() || (int32_t)(now - sNextMs) < 0) {
+  if (readPages() == 0 || radioSweepBusy() ||
+      !wsPushDue(now, sSentMs, LIVE_EVERY_MS)) {
     return;
   }
-  sNextMs = now + LIVE_EVERY_MS;
+  sSentMs = now;
   const uint32_t startUs = micros();
   const String state = buildState();
   uint8_t head[WS_HEADER_MAX];

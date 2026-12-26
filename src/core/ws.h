@@ -50,6 +50,11 @@ void wsAcceptKey(const uint8_t digest[WS_DIGEST_LEN],
  * Its length, 2 or 4, or 0 for more than WS_TEXT_MAX bytes. */
 size_t wsTextHeader(size_t len, uint8_t out[WS_HEADER_MAX]);
 
+/* Whether `everyMs` has passed since `lastMs`, on a millisecond clock that
+ * wraps. It asks how long ago, not whether a set time has come: a time more
+ * than 24.8 days old would read as one still ahead. */
+bool wsPushDue(uint32_t now, uint32_t lastMs, uint32_t everyMs);
+
 /* Whether bytes read from a browser start a close frame. */
 bool wsIsClose(const uint8_t *data, size_t len);
 
