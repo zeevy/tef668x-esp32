@@ -178,6 +178,7 @@ For using the radio without looking at it. Set **Controls > Audio Cues** to `Ton
 | Cursor moved | A tick, higher further down the list |
 | Value changed | A high tick for up, a low one for down |
 | Band or tuning mode changed | A tick, higher further along the list |
+| The battery is read at 20 % or less | A low tone, a longer one than the others |
 | A digit keyed | A tick, higher for a higher digit. In `Morse`, the digit itself |
 | The dial rests for 0.8 seconds, in `Morse` only | The frequency in Morse, without the point: `1064` for 106.4 MHz, `1566` for 1566 kHz. In MEM mode the preset number comes first |
 

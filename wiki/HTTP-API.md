@@ -257,10 +257,10 @@ curl -s -b jar $R/api/settings
 ```
 
 ```json
-{"sid":"MyNetwork","pss":true,"dpn":true,"ldd":true,"sql":"Off","sbd":4,"sfq":106400,"svl":-20,"ims":1,"eq":1,"mno":0,"cut":0,"bld":0,"hbl":0,"fnb":0,"anb":100,"ahc":47,"lhc":52,"asm":28,"lsm":34,"dem":50,"abw":4,"tzo":"+05:30","rgn":3,"spc":0,"enc":0,"edr":0,"fsn":4,"asn":4,"smu":120,"bpk":3,"bpe":1,"bps":1,"psq":0,"cue":0,"sqf":12,"blt":90,"bdm":10,"bds":90,"rds":1,"ntp":1,"bat":1,"agt":70,"agb":0,"thm":10,"thn":0,"rot":0,"dst":0,"dsc":0,"dmf":50,"dml":99,"dlp":0,"dmu":0,"dal":1,"ddw":25,"dbw":114,"rrg":0,"drt":1,"dwt":1,"hsp":0,"web":1,"wif":1,"slp":0,"upc":1,"tof":0,"kpt":15,"mto":60,"plg":0,"pcl":0,"cst":["#141415","#09121a","#1b2a36","#d3d9de","#b78624","#0d567d","#e51f33","#270602","#ebe5e5"]}
+{"sid":"MyNetwork","pss":true,"dpn":true,"ldd":true,"sql":"Off","sbd":4,"sfq":106400,"svl":-20,"ims":1,"eq":1,"mno":0,"cut":0,"bld":0,"hbl":0,"fnb":0,"anb":100,"ahc":47,"lhc":52,"asm":28,"lsm":34,"dem":50,"abw":4,"tzo":"+05:30","rgn":3,"spc":0,"enc":0,"edr":0,"fsn":4,"asn":4,"smu":120,"bpk":3,"bpe":1,"bps":1,"psq":0,"cue":0,"sqf":12,"blt":90,"bdm":10,"bds":90,"rds":1,"ntp":1,"bat":1,"agt":70,"agb":0,"thm":10,"thn":0,"rot":0,"dst":0,"dsc":0,"dmf":50,"dml":99,"dlp":0,"dmu":0,"dal":1,"ddw":25,"dbw":114,"rrg":0,"drt":1,"dwt":1,"hsp":0,"web":1,"wif":1,"slp":0,"upc":1,"tof":0,"kpt":15,"mto":60,"plg":0,"pcl":0,"fip":0,"ip":"","msk":"","gwy":"","dns":"","nip":"192.168.1.40","nmsk":"255.255.255.0","ngwy":"192.168.1.1","ndns":"192.168.1.1","cst":["#141415","#09121a","#1b2a36","#d3d9de","#b78624","#0d567d","#e51f33","#270602","#ebe5e5"]}
 ```
 
-Most keys are the same as for [POST /api/settings](#post-apisettings) below. `sid` is the network name and `pss` says whether a passphrase is stored; the passphrase itself is never sent. `tzo` is the UTC offset and `cst` the custom theme's colours. The rest (`sql`, `sbd`, `sfq`, `svl`, `ims` and the other reception keys, `abw`) are the stored radio settings, which are changed with the tuning and sound routes and kept with `/api/save`.
+Most keys are the same as for [POST /api/settings](#post-apisettings) below. `sid` is the network name and `pss` says whether a passphrase is stored; the passphrase itself is never sent. `tzo` is the UTC offset and `cst` the custom theme's colours. `ip`, `msk`, `gwy` and `dns` are the saved fixed address, empty when none; `nip`, `nmsk`, `ngwy` and `ndns` are the ones in use now. The rest (`sql`, `sbd`, `sfq`, `svl`, `ims` and the other reception keys, `abw`) are the stored radio settings, which are changed with the tuning and sound routes and kept with `/api/save`.
 
 ### GET /api/screen
 
@@ -535,6 +535,8 @@ A setting read at start up answers `Read at start up, so reboot for that to take
 | `sid`, `pwd` | Text | The Wi-Fi network name and passphrase. The radio moves to that network at once. An empty `sid` is refused |
 | `pin` | Six digits | A new access PIN. It ends the session |
 | `tzo` | `+05:30` style, `-12:00` to `+14:00` | The clock's offset from UTC |
+| `fip` | 0, 1 | IP address: 0 from the router, 1 fixed. 1 needs `ip`, `msk` and `gwy` that belong together |
+| `ip`, `msk`, `gwy`, `dns` | Like `192.168.1.40`, or empty | The fixed address. An empty `dns` means the gateway. A new `sid` clears them |
 | `ntp` | 0, 1 | Network time |
 | `rgn` | 0 to 4 | FM band plan: Full, Japan, Wide, 87-108 MHz, Worldwide. After a restart |
 | `spc` | 0, 1 | MW step 9 or 10 kHz. After a restart |
