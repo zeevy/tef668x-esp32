@@ -35,6 +35,8 @@ void encoderInit(Encoder *e, EncoderKind kind, EncoderDirection direction) {
   e->history = 0;
   e->count = 0;
   e->started = false;
+  e->rest = 0;
+  e->restSeen = 0;
   e->kind = kind;
   e->direction = direction;
 }
@@ -64,7 +66,20 @@ int8_t encoderFeed(Encoder *e, bool a, bool b) {
   } else if (e->count < -threshold) {
     detent = -1;
   }
+  /* Back where the last two clicks ended with no click counted, so edges
+   * were lost on the way. What is left of the count would be taken out of the
+   * next turn the other way, so it is dropped. Where the knob rests is learnt
+   * from the clicks, since it need not be the same on every part. The optical
+   * part passes its resting lines several times a click. */
+  if (detent == 0 && e->kind == ENCODER_STANDARD && e->restSeen >= 2 &&
+      now == e->rest) {
+    e->count = 0;
+  }
   if (detent != 0) {
+    e->restSeen = (e->restSeen != 0 && now == e->rest)
+                      ? (uint8_t)(e->restSeen < 2 ? e->restSeen + 1 : 2)
+                      : 1;
+    e->rest = now;
     e->count = 0;
     if (e->direction == ENCODER_REVERSED) {
       detent = (int8_t)-detent;

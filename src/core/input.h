@@ -52,6 +52,8 @@ typedef struct {
   uint8_t history;            /* The last two AB readings, four bits. */
   int8_t count;               /* Transitions since the last detent. */
   bool started;               /* A first reading has been taken. */
+  uint8_t rest;               /* The lines at the last detent. */
+  uint8_t restSeen;           /* Detents in a row that ended there, up to 2. */
   EncoderKind kind;           /* How many transitions make a detent. */
   EncoderDirection direction; /* Which way round it is wired. */
 } Encoder;

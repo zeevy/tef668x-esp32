@@ -654,6 +654,47 @@ static void feedRtChar(Rds *rds, int position, uint8_t code) {
   rds->rtHave[position] = true;
 }
 
+/* Whether `code` differs from what was already received at `position`. */
+static bool rtCharChanged(const Rds *rds, int position, unsigned code) {
+  return rds->rtHave[position] &&
+         (uint8_t)rds->rtBuffer[position] != (uint8_t)code;
+}
+
+/* Throw away what has been collected of a text, and how long it seemed. */
+static void rtRestart(Rds *rds) {
+  memset(rds->rtBuffer, ' ', sizeof(rds->rtBuffer));
+  memset(rds->rtHave, 0, sizeof(rds->rtHave));
+  rds->rtMaxSegment = 0;
+  rds->rtMaxSegmentSeen = false;
+  rds->rtMaxIsShort = false;
+  rds->rtLastSegmentSeen = false;
+  rds->rtWrapped = false;
+}
+
+/* A character that differs from the one held at its place means the station
+ * has moved to another text without toggling the flag. The pieces are
+ * collected afresh, so old and new are never shown joined; the last whole
+ * text stands until the new one is whole. */
+static void rtCheckChanged(Rds *rds, const RdsRead *read, uint16_t b, bool cOk,
+                           bool dOk) {
+  const int segment = (int)(b & 0x000Fu);
+  const bool shortSegments = GROUP_IS_B_VERSION(b);
+  const int width = shortSegments ? 2 : 4;
+  bool changed = false;
+  if (!shortSegments && cOk) {
+    changed = rtCharChanged(rds, segment * width, read->block[2] >> 8) ||
+              rtCharChanged(rds, segment * width + 1, read->block[2] & 0xFF);
+  }
+  if (dOk) {
+    const int at = segment * width + (shortSegments ? 0 : 2);
+    changed = changed || rtCharChanged(rds, at, read->block[3] >> 8) ||
+              rtCharChanged(rds, at + 1, read->block[3] & 0xFF);
+  }
+  if (changed) {
+    rtRestart(rds);
+  }
+}
+
 static void feedRtFlag(Rds *rds, bool flag) {
   if (rds->rtFlagSeen && rds->rtFlag == flag) {
     return;
@@ -662,18 +703,12 @@ static void feedRtFlag(Rds *rds, bool flag) {
     /* The station toggled the flag, which is how it says the text has
      * changed. Keeping the old characters would leave the tail of the
      * previous message on the end of the new one. */
-    memset(rds->rtBuffer, ' ', sizeof(rds->rtBuffer));
-    memset(rds->rtHave, 0, sizeof(rds->rtHave));
+    /* The new text may be a different length, so how far the last one went
+     * says nothing about how far this one does. */
+    rtRestart(rds);
     rds->info.hasRt = false;
     rds->info.rt[0] = '\0';
     rdsRtPlusTextChanged(rds);
-    /* The new text may be a different length, so how far the last one went
-     * says nothing about how far this one does. */
-    rds->rtMaxSegment = 0;
-    rds->rtMaxSegmentSeen = false;
-    rds->rtMaxIsShort = false;
-    rds->rtLastSegmentSeen = false;
-    rds->rtWrapped = false;
   }
   rds->rtFlag = flag;
   rds->rtFlagSeen = true;
@@ -920,6 +955,7 @@ void rdsFeed(Rds *rds, const RdsRead *read) {
     case 2: {
       feedRtFlag(rds, (b & 0x0010u) != 0);
       int segment = (int)(b & 0x000Fu);
+      rtCheckChanged(rds, read, b, cOk, dOk);
       feedRtSegment(rds, (uint8_t)segment, GROUP_IS_B_VERSION(b));
       if (!GROUP_IS_B_VERSION(b)) {
         if (cOk) {
