@@ -60,10 +60,21 @@ static void only_a_host_with_a_gateway_beside_it_is_usable(void) {
   TEST_ASSERT_FALSE(usable("0.1.2.3", "255.0.0.0", "0.0.0.1"));
 }
 
+static void a_dns_server_is_a_host_or_left_to_the_gateway(void) {
+  TEST_ASSERT_TRUE(ipv4DnsUsable(0));
+  TEST_ASSERT_TRUE(ipv4DnsUsable(at("1.1.1.1")));
+  TEST_ASSERT_TRUE(ipv4DnsUsable(at("223.5.5.5")));
+  TEST_ASSERT_FALSE(ipv4DnsUsable(at("0.1.2.3")));
+  TEST_ASSERT_FALSE(ipv4DnsUsable(at("127.0.0.1")));
+  TEST_ASSERT_FALSE(ipv4DnsUsable(at("224.0.0.1")));
+  TEST_ASSERT_FALSE(ipv4DnsUsable(at("255.255.255.255")));
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(four_parts_are_read_and_written_back);
   RUN_TEST(anything_else_is_refused);
   RUN_TEST(only_a_host_with_a_gateway_beside_it_is_usable);
+  RUN_TEST(a_dns_server_is_a_host_or_left_to_the_gateway);
   return UNITY_END();
 }

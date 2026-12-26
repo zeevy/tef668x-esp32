@@ -31,6 +31,10 @@ void ipv4Format(uint32_t address, char *out, size_t cap);
  */
 bool ipv4SetUsable(uint32_t address, uint32_t mask, uint32_t gateway);
 
+/* Whether a DNS server can be stored: a host's address, or 0 for the
+ * gateway. */
+bool ipv4DnsUsable(uint32_t address);
+
 #ifdef __cplusplus
 }
 #endif

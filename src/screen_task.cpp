@@ -2386,6 +2386,8 @@ void screenTaskPoll(void) {
   }
   static BatteryWarn sWarn;
   if (batteryWarnDue(&sWarn, &sBattery, nowMs)) {
+    /* A dimmed panel is lit for it, since the line lasts only a moment. */
+    backlightWake(&sBacklight, nowMs);
     screenTaskLogConfirm(txt(STR_RADIO_BATTERY_LOW));
     cueTaskBatteryLow();
   }

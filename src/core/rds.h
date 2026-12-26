@@ -564,6 +564,8 @@ typedef struct {
   bool rtMaxIsShort;
   uint8_t rtLastSegment;
   bool rtLastSegmentSeen;
+  /* How often the first segment has come again with no other between. */
+  uint8_t rtRepeats;
   /*
    * The station has been seen to start its segments again.
    *

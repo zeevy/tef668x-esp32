@@ -457,6 +457,11 @@ static void handleApiSettingsPost(void) {
             "such as 192.168.1.40, 255.255.255.0 and 192.168.1.1.");
     return;
   }
+  if (!ipv4DnsUsable(pending.ipDns)) {
+    apiFail(400,
+            "dns has to be a server's address, such as 1.1.1.1, or empty.");
+    return;
+  }
 
   if (wantPin) {
     if (!accessPinParse(sWeb->server.arg("pin").c_str(), &newPin)) {
