@@ -72,6 +72,7 @@
   X(MENU_NEW_PIN, "Nieuwe PIN") \
   X(MENU_FMT_DIGIT_OF, "Cijfer %u van %u") \
   X(MENU_STATUS, "Verbinding") \
+  X(MENU_FIXED, "Vast") \
   X(MENU_WEB_SERVER, "Webserver") \
   X(MENU_FMT_PC_CONNECTED, "%u verbonden") \
   X(MENU_WEB_ADDRESS, "Webadres") \
@@ -205,6 +206,7 @@
   X(RADIO_FMT_NO_BAND, "%s: geen band") \
   X(COMMON_NOT_LOGGED, "Niet gelogd") \
   X(RADIO_FMT_LOGGED, "%s gelogd") \
+  X(RADIO_BATTERY_LOW, "Accu bijna leeg") \
   X(RADIO_CHECKING_UPDATES, "UPDATES CONTROLEREN\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Scannen %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Update mislukt") \

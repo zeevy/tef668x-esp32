@@ -313,6 +313,7 @@ The settings of the radio's menu, in similar groups: **Sound**, **FM reception**
 Then one row each:
 
 - **Wi-Fi network**: the network stored. **Change** opens a dialog with the **Network name** and the **Passphrase**. **Show** shows what you typed. Turn on **No passphrase** for an open network. **Save and join** moves the radio to that network at once, so this page may lose it while it does.
+- **IP address**: **Change** opens a dialog with **Auto** and **Fixed**. Fixed takes the IP address, subnet mask, gateway and DNS server, starting from the ones in use. See [A fixed IP address](Wi-Fi-and-Hotspot.md#a-fixed-ip-address).
 - **Hotspot**: Auto, On or Off. Auto brings up the radio's own hotspot only when the Wi-Fi cannot be joined. A choice that takes the radio off the network this page reaches it on asks first. See [Wi-Fi and Hotspot](Wi-Fi-and-Hotspot.md).
 - **PC Link**: opens port 7373 for XDR-GTK and FM-DX Webserver. The row lists the address of each PC connected. See [PC Tools](PC-Tools.md).
 - **Access PIN**: **Change** opens a dialog. Type the new PIN under **New PIN** and **Again**, then press **Change PIN**. It works at once and signs every browser and every PC out, so the page asks you to sign in with the new PIN.

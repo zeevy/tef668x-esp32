@@ -102,6 +102,10 @@ bool wifiRssiDbm(int8_t *out);
  */
 void wifiRetryNow(void);
 
+/* The address, mask, gateway and DNS in use on the joined network, all 0
+ * while not joined. */
+void wifiAddressInUse(uint32_t out[4]);
+
 /*
  * Stop Wi-Fi for a moment, so the converter it holds can read the battery,
  * and start it again. Not the Wi-Fi off setting: the PC Link, the web server

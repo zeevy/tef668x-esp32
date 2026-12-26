@@ -566,6 +566,23 @@ static void a_new_text_under_the_same_flag_empties_the_tags(void) {
   TEST_ASSERT_EQUAL_UINT8(0, rds.info.rtPlusCount);
 }
 
+/* While a new text is still coming in under the same flag, the old one is on
+ * show, and tags for the new one must not cut pieces out of it. */
+static void no_tags_are_taken_for_a_text_not_yet_whole(void) {
+  announce();
+  sendText("DREAMS BY FLEETWOOD MAC", false);
+  uint16_t b, c, d;
+  /* Segment 0 of another text, under the same flag. */
+  feed((uint16_t)(2u << 12), pair('M', 'A'), pair('G', 'I'), 0);
+  rtPlusGroup(false, true, 1, 0, 6, 0, 0, 1, &b, &c, &d);
+  twice(b, c, d);
+  TEST_ASSERT_EQUAL_STRING("DREAMS BY FLEETWOOD MAC", rds.info.rt);
+  TEST_ASSERT_EQUAL_UINT8(0, rds.info.rtPlusCount);
+  sendText("MAGIC 106.4 YOUR HITS", false);
+  twice(b, c, d);
+  TEST_ASSERT_EQUAL_UINT8(1, rds.info.rtPlusCount);
+}
+
 static void the_tag_list_keeps_the_latest_four_types(void) {
   announce();
   uint16_t b, c, d;
@@ -847,6 +864,7 @@ int main(int argc, char **argv) {
   RUN_TEST(no_radio_text_gives_no_tag_words);
   RUN_TEST(two_tag_groups_in_turn_are_both_taken);
   RUN_TEST(a_new_text_under_the_same_flag_empties_the_tags);
+  RUN_TEST(no_tags_are_taken_for_a_text_not_yet_whole);
   RUN_TEST(three_tag_groups_in_turn_are_all_taken);
   RUN_TEST(a_blank_text_empties_the_tags);
   RUN_TEST(the_tag_list_keeps_the_latest_four_types);

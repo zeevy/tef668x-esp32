@@ -78,3 +78,12 @@ void cueTaskPoll(void) {
     sUnsent = !radioPlayCue(&cue);
   }
 }
+
+void cueTaskBatteryLow(void) {
+  /* Nothing is posted during a sweep, which a waiting command would cut. */
+  if (sMode != CUES_OFF && !radioSweepBusy()) {
+    static Cue cue;
+    cueTone(&cue, 400, 300);
+    (void)radioPlayCue(&cue);
+  }
+}

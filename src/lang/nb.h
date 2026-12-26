@@ -75,6 +75,7 @@
   X(MENU_NEW_PIN, "Ny PIN") \
   X(MENU_FMT_DIGIT_OF, "Siffer %u/%u") \
   X(MENU_STATUS, "Tilkoblingsstatus") \
+  X(MENU_FIXED, "Fast") \
   X(MENU_WEB_SERVER, "Webserver") \
   X(MENU_FMT_PC_CONNECTED, "%u tilkoblet") \
   X(MENU_WEB_ADDRESS, "Webadresse") \
@@ -214,6 +215,7 @@
   X(RADIO_FMT_NO_BAND, "%s: intet bånd") \
   X(COMMON_NOT_LOGGED, "Ikke logget") \
   X(RADIO_FMT_LOGGED, "Logget %s") \
+  X(RADIO_BATTERY_LOW, "Lavt batteri") \
   X(RADIO_CHECKING_UPDATES, "SJEKKER OPPDATERINGER\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skanner %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Oppdatering feilet") \

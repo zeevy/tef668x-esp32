@@ -94,6 +94,23 @@ static void the_frequency_is_sent_once_the_dial_rests(void) {
   TEST_ASSERT_FALSE(look(CUES_MORSE, 5000));
 }
 
+static void in_tones_a_new_station_gives_one_beep_once_the_dial_rests(void) {
+  look(CUES_TONES, 0);
+  v.preset = 3;
+  v.freqKHz = 98300;
+  TEST_ASSERT_FALSE(look(CUES_TONES, 100));
+  TEST_ASSERT_FALSE(look(CUES_TONES, 100 + CUE_DIAL_REST_MS - 1));
+  TEST_ASSERT_TRUE(look(CUES_TONES, 100 + CUE_DIAL_REST_MS));
+  TEST_ASSERT_EQUAL_UINT8(1, c.count);
+  TEST_ASSERT_EQUAL_UINT16(1000, c.tone[0].hz);
+  TEST_ASSERT_FALSE(look(CUES_TONES, 5000));
+  /* A band change has its own tick, and no second beep after it. */
+  v.band = 1;
+  v.freqKHz = 999;
+  TEST_ASSERT_TRUE(look(CUES_TONES, 6000));
+  TEST_ASSERT_FALSE(look(CUES_TONES, 9000));
+}
+
 static void am_and_two_decimals_read_as_the_dial_does(void) {
   look(CUES_MORSE, 0);
   v.fm = false;
@@ -175,6 +192,7 @@ int main(void) {
   RUN_TEST(band_and_mode_tick_by_position);
   RUN_TEST(the_frequency_is_sent_once_the_dial_rests);
   RUN_TEST(am_and_two_decimals_read_as_the_dial_does);
+  RUN_TEST(in_tones_a_new_station_gives_one_beep_once_the_dial_rests);
   RUN_TEST(a_preset_gives_its_number_first);
   RUN_TEST(moving_on_stops_a_frequency_and_sends_the_new_one);
   RUN_TEST(two_presets_on_one_frequency_are_both_sent);

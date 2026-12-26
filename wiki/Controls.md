@@ -57,7 +57,7 @@ The menu has three levels: the groups, the rows of a group, and some rows that o
 | BAND, BW | Nothing | Nothing |
 | Keypad | Nothing, except the digits of the Web PIN | |
 
-Most values change as you turn, so you hear or see the result at once. A few act only when you press to save them: the themes, Display Rotation, Wi-Fi, Hotspot, Web Server and Web PIN. If you go back without saving a value, the old value comes back, and a bar row whose value you moved shows `Not saved`. With no input for 60 seconds, the menu closes and the radio screen comes back. **Controls > Menu Timeout** sets another time, 10 s to 120 s. If a value was changed and not saved when the menu closed, the name line says so for 1.5 seconds, for example `Brightness not saved`.
+Most values change as you turn, so you hear or see the result at once. A few act only when you press to save them: the themes, Display Rotation, Wi-Fi, Hotspot, IP Address, Web Server, PC Link and Web PIN. If you go back without saving a value, the old value comes back, and a bar row whose value you moved shows `Not saved`. With no input for 60 seconds, the menu closes and the radio screen comes back. **Controls > Menu Timeout** sets another time, 10 s to 120 s. If a value was changed and not saved when the menu closed, the name line says so for 1.5 seconds, for example `Brightness not saved`.
 
 **About > Keys** lists what each key does, on the radio itself.
 
@@ -178,7 +178,9 @@ For using the radio without looking at it. Set **Controls > Audio Cues** to `Ton
 | Cursor moved | A tick, higher further down the list |
 | Value changed | A high tick for up, a low one for down |
 | Band or tuning mode changed | A tick, higher further along the list |
+| The battery is read at 20 % or less | A low tone, a longer one than the others |
 | A digit keyed | A tick, higher for a higher digit. In `Morse`, the digit itself |
+| The dial rests for 0.8 seconds on a new station, in `Tones` | One short beep |
 | The dial rests for 0.8 seconds, in `Morse` only | The frequency in Morse, without the point: `1064` for 106.4 MHz, `1566` for 1566 kHz. In MEM mode the preset number comes first |
 
 The Morse is at 20 words a minute. Moving the dial stops the Morse at once, and the new frequency is sent after the dial rests again. The tones also sound while a squelch holds the station back. A muted radio stays silent. The station is silent while the Morse plays. Nothing is sent while the radio seeks or scans or is in DX mode; after a seek or a scan the frequency you end on is sent.

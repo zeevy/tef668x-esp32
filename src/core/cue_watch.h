@@ -26,7 +26,8 @@ typedef enum {
   CUES_MODE_COUNT
 } CueMode;
 
-/* How long the dial has to rest before the frequency is sent. */
+/* How long the dial has to rest before the new station is told: the frequency
+ * in Morse, or one beep in tones. */
 #define CUE_DIAL_REST_MS 800U
 
 typedef struct {

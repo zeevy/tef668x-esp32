@@ -83,7 +83,7 @@ This page shows how well RDS is being received, over the last minute at most. Th
 
 The decoder uses only blocks that arrived clean. A block the tuner had to correct is counted on page 4 but not used. Most fields are shown only after they were received twice the same way, so a half arrived name never shows: the PI, the programme type, the name, PTYN, ECC, the language, the stereo flag, RT+ and the EON stations.
 
-Some are shown at once: TP, TA and music or speech from the latest group, the radio text once all its characters have arrived, the alternative frequencies on the first hearing, and the clock time from one clean group.
+Some are shown at once: TP, TA and music or speech from the latest group, the radio text once all its characters have arrived (a station that flags a new text clears the old one at once; one that only changes it keeps the old one on the screen until the new one is whole), the alternative frequencies on the first hearing, and the clock time from one clean group.
 
 Some stations send a long name in pieces, a few characters at a time. The radio joins two to four pieces into one name, for example `SAMPLE 9` and `5` into `SAMPLE 95`.
 

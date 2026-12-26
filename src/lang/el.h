@@ -79,6 +79,7 @@
   X(MENU_NEW_PIN, "Νέο PIN") \
   X(MENU_FMT_DIGIT_OF, "Ψηφίο %u από %u") \
   X(MENU_STATUS, "Κατάσταση") \
+  X(MENU_FIXED, "Σταθερή") \
   X(MENU_WEB_SERVER, "Διακομιστής web") \
   X(MENU_FMT_PC_CONNECTED, "Συνδεδεμένοι: %u") \
   X(MENU_WEB_ADDRESS, "Διεύθυνση web") \
@@ -224,6 +225,7 @@
   X(RADIO_FMT_NO_BAND, "%s εκτός μπαντών") \
   X(COMMON_NOT_LOGGED, "Δεν καταγράφηκε") \
   X(RADIO_FMT_LOGGED, "Καταγράφηκε %s") \
+  X(RADIO_BATTERY_LOW, "Χαμηλή μπαταρία") \
   X(RADIO_CHECKING_UPDATES, "ΕΛΕΓΧΟΣ ΕΝΗΜΕΡΩΣΕΩΝ\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Σάρωση %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Αποτυχία ενημέρωσης") \

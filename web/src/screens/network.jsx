@@ -8,6 +8,7 @@ import { say } from '../data/act.js';
 import { Ask, Banner, Button, Card, Chip, INPUT, Loading, Modal, PinNeeded, Segmented, SettingRow, StatusHead, Switch, Unread } from '../ui/kit.jsx';
 import { Bytes } from '../ui/backs.jsx';
 import { WiFiForm } from '../ui/wifi.jsx';
+import { IpForm } from '../ui/ipaddress.jsx';
 
 const HOTSPOT = ['Auto', 'On', 'Off'];
 
@@ -80,6 +81,11 @@ function StatusAndRows({ s, stored, set }) {
             Change
           </Button>
         </SettingRow>
+        <SettingRow title="IP address" note={stored.fip ? `Fixed at ${stored.ip}` : 'Given by the router'}>
+          <Button kind="secondary" class="w-full" onClick={() => setOpen('ip')}>
+            Change
+          </Button>
+        </SettingRow>
         <SettingRow title="Hotspot" note="Auto: only when the Wi-Fi cannot be joined">
           <Segmented label="Hotspot" options={HOTSPOT} value={HOTSPOT[stored.hsp] ?? 'Auto'} onChange={hotspot} />
         </SettingRow>
@@ -103,8 +109,10 @@ function StatusAndRows({ s, stored, set }) {
         </SettingRow>
       </Card>
       {open && (
-        <Modal title={open === 'wifi' ? 'Wi-Fi network' : 'Access PIN'} size="lg" onClose={close}>
-          {open === 'wifi' ? <WiFiForm stored={stored} set={set} done={close} /> : <PinForm s={s} set={set} done={close} />}
+        <Modal title={{ wifi: 'Wi-Fi network', ip: 'IP address', pin: 'Access PIN' }[open]} size="lg" onClose={close}>
+          {open === 'wifi' && <WiFiForm stored={stored} set={set} done={close} />}
+          {open === 'ip' && <IpForm stored={stored} set={set} done={close} />}
+          {open === 'pin' && <PinForm s={s} set={set} done={close} />}
         </Modal>
       )}
       {asking && <Ask title={asking.title} text={asking.text} no={asking.no} yes={asking.yes} kind={asking.kind} onYes={asking.go} onClose={() => setAsking(null)} />}

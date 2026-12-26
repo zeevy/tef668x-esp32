@@ -22,6 +22,8 @@ static WifiJoin sJoin;
  * acted on at once rather than at the next retry. */
 static uint8_t sHotspotSeen = WIFI_HOTSPOT_AUTO;
 static uint8_t sWifiSeen = 1;
+/* The address the station was last set up with, 0 when the router gives it. */
+static uint32_t sIpSeen[4];
 /* The web server setting the name on the network last followed. */
 static uint8_t sWebSeen = 1;
 
@@ -38,6 +40,35 @@ static void captureStationAddress(void) {
            ip[3]);
 }
 
+/* The address wanted on the network, all 0 for the router to give one. */
+static void wantedIp(const Settings *settings, uint32_t out[4]) {
+  const bool fixed = settings->ipFixed != 0;
+  out[0] = fixed ? settings->ipAddress : 0;
+  out[1] = fixed ? settings->ipMask : 0;
+  out[2] = fixed ? settings->ipGateway : 0;
+  out[3] = !fixed                 ? 0
+           : settings->ipDns != 0 ? settings->ipDns
+                                  : settings->ipGateway;
+}
+
+static IPAddress toIp(uint32_t v) {
+  return IPAddress((uint8_t)(v >> 24), (uint8_t)(v >> 16), (uint8_t)(v >> 8),
+                   (uint8_t)v);
+}
+
+static uint32_t fromIp(IPAddress ip) {
+  return ((uint32_t)ip[0] << 24) | ((uint32_t)ip[1] << 16) |
+         ((uint32_t)ip[2] << 8) | (uint32_t)ip[3];
+}
+
+void wifiAddressInUse(uint32_t out[4]) {
+  const bool joined = WiFi.status() == WL_CONNECTED;
+  out[0] = joined ? fromIp(WiFi.localIP()) : 0;
+  out[1] = joined ? fromIp(WiFi.subnetMask()) : 0;
+  out[2] = joined ? fromIp(WiFi.gatewayIP()) : 0;
+  out[3] = joined ? fromIp(WiFi.dnsIP()) : 0;
+}
+
 /*
  * Start the station and ask for the credentials to be tried.
  *
@@ -51,6 +82,16 @@ static void beginStation(const Settings *settings) {
    * radio as esp32- and the last three bytes of its MAC. */
   WiFi.setHostname(BOARD_HOSTNAME);
   WiFi.mode(WIFI_STA);
+  /* A changed address takes hold on a fresh association. */
+  if (WiFi.status() == WL_CONNECTED) {
+    WiFi.disconnect();
+  }
+  wantedIp(settings, sIpSeen);
+  /* All zeros turns the address request back on. */
+  if (!WiFi.config(toIp(sIpSeen[0]), toIp(sIpSeen[2]), toIp(sIpSeen[1]),
+                   toIp(sIpSeen[3]))) {
+    DebugLog.println(F("[wifi] the address settings were not taken"));
+  }
   WiFi.begin(settings->wifiSsid, settings->wifiPass);
 }
 
@@ -146,6 +187,12 @@ static void step(bool retryNow) {
   if (in.hotspot != sHotspotSeen || sSettings->wifiEnabled != sWifiSeen) {
     sHotspotSeen = in.hotspot;
     sWifiSeen = sSettings->wifiEnabled;
+    retryNow = true;
+  }
+  uint32_t ip[4];
+  wantedIp(sSettings, ip);
+  if (sJoin.tried && memcmp(ip, sIpSeen, sizeof(ip)) != 0) {
+    memcpy(sIpSeen, ip, sizeof(ip));
     retryNow = true;
   }
   in.retryNow = retryNow;

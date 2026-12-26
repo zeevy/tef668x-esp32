@@ -66,7 +66,7 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
    * too. */
   if (view->band != was.band || view->freqKHz != was.freqKHz ||
       (view->preset != was.preset && view->preset != 0 && was.preset != 0)) {
-    w->toSend = mode == CUES_MORSE;
+    w->toSend = true;
     w->movedMs = nowMs;
     /* The frequency still sounding is the one just left. */
     cut = w->sent && (int32_t)(w->sentUntilMs - nowMs) > 0;
@@ -81,6 +81,10 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
     return true;
   }
   if (view->band != was.band) {
+    /* In tones the band's tick is the one sound for the move. */
+    if (mode == CUES_TONES) {
+      w->toSend = false;
+    }
     cuePosition(out, view->band, view->bandCount);
     return true;
   }
@@ -92,13 +96,14 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
     out->count = 0;
     return true;
   }
-  if (mode != CUES_MORSE) {
-    w->toSend = false;
-  }
   if (!w->toSend || (uint32_t)(nowMs - w->movedMs) < CUE_DIAL_REST_MS) {
     return false;
   }
   w->toSend = false;
+  if (mode == CUES_TONES) {
+    cueTone(out, 80, 1000);
+    return true;
+  }
   /* The dial's figures without the point, as they are spoken: 98.5 is 985,
    * 87.55 is 8755. The other bands are in kHz. A preset gives its number
    * first. */

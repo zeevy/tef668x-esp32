@@ -66,10 +66,10 @@
   X(MENU_KEY_BEEPS, "Zvuk tastera") \
   X(MENU_BAND_EDGE_BEEP, "Zvuk kraja opsega") \
   X(MENU_START_CHIME, "Zvuk pri startu") \
-  X(MENU_AUDIO_CUES, "Звучни сигнали") \
-  X(MENU_TONES, "Тонови") \
-  X(MENU_MORSE, "Морзе") \
-  X(MENU_PI_SQUELCH, "PI сквелч") \
+  X(MENU_AUDIO_CUES, "Zvučni signali") \
+  X(MENU_TONES, "Tonovi") \
+  X(MENU_MORSE, "Morze") \
+  X(MENU_PI_SQUELCH, "PI skvelč") \
   X(MENU_KEYPAD_TIMEOUT, "Vreme za unos") \
   X(MENU_TOUCH, "Dodir") \
   X(MENU_CALIBRATE_TOUCH, "Kalibracija dodira") \
@@ -77,6 +77,7 @@
   X(MENU_NEW_PIN, "Novi PIN") \
   X(MENU_FMT_DIGIT_OF, "Cifra %u od %u") \
   X(MENU_STATUS, "Status veze") \
+  X(MENU_FIXED, "Fiksna") \
   X(MENU_WEB_SERVER, "Web server") \
   X(MENU_FMT_PC_CONNECTED, "Povezano: %u") \
   X(MENU_WEB_ADDRESS, "Web adresa") \
@@ -221,6 +222,7 @@
   X(RADIO_FMT_NO_BAND, "%s van opsega") \
   X(COMMON_NOT_LOGGED, "Nije upisano") \
   X(RADIO_FMT_LOGGED, "Upisano %s") \
+  X(RADIO_BATTERY_LOW, "Slaba baterija") \
   X(RADIO_CHECKING_UPDATES, "PROVERA AŽURIRANJA\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skeniranje %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Greška ažuriranja") \

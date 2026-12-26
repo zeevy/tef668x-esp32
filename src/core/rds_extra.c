@@ -374,7 +374,8 @@ static bool tagHeardBefore(Rds *rds, uint16_t low, uint16_t c, uint16_t d) {
 
 void rdsFeedRtPlusTags(Rds *rds, uint16_t blockB, uint16_t blockC,
                        uint16_t blockD) {
-  if (!tagHeardBefore(rds, (uint16_t)(blockB & 0x1Fu), blockC, blockD)) {
+  if (rds->rtStale ||
+      !tagHeardBefore(rds, (uint16_t)(blockB & 0x1Fu), blockC, blockD)) {
     return;
   }
   /* IEC 62106-6 annex B: block B bit 4 is the item toggle, bit 3 item

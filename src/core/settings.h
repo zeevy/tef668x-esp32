@@ -37,7 +37,7 @@ extern "C" {
  * version left keeps the version, since that firmware reads the byte as
  * padding.
  */
-#define SETTINGS_VERSION 34
+#define SETTINGS_VERSION 35
 
 /* Room for a 32 character SSID and its terminator. */
 #define SETTINGS_SSID_LEN 33
@@ -478,6 +478,16 @@ typedef struct {
   /* Sounds that tell what the radio did, for using it without looking. See
    * CueMode. Off by default. */
   uint8_t audioCues;
+
+  /* Version 35. */
+  /* Nonzero uses the address below on the Wi-Fi network, zero asks the
+   * router for one. The four are held as core/ipv4.h does, 0 for none; a DNS
+   * of 0 means the gateway. */
+  uint8_t ipFixed;
+  uint32_t ipAddress;
+  uint32_t ipMask;
+  uint32_t ipGateway;
+  uint32_t ipDns;
 } Settings;
 
 /* Keypad Timeout's limits and the value a new radio starts with. Five

@@ -539,9 +539,10 @@ static void a_version_1_blob_gets_the_defaults_for_what_it_never_had(void) {
  * battery check and the language in what it first wrote as padding. */
 #define V32_SIZE 280
 
-/* What the struct is today: version 33's menu timeout at 280, and three
+/* Version 33 writes 284: menu timeout at 280, and three
  * bytes of padding. */
 #define V33_SIZE 284
+#define V35_SIZE 300
 
 /* Stamp the first V31_SIZE bytes of a current struct as the version 31 blob
  * they are: version 32 only appended. */
@@ -959,7 +960,7 @@ static void a_version_11_blob_gets_the_defaults_for_what_it_never_had(void) {
   /* The struct is a different size than version 11's now, because later
    * versions grew it. What matters here is that nothing before
    * `batteryShow` moved, which the offset above is the real check of. */
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
 
   Settings source;
   settingsDefaults(&source);
@@ -999,7 +1000,7 @@ static void a_version_11_blob_gets_the_defaults_for_what_it_never_had(void) {
 static void a_version_14_blob_does_not_read_its_padding_as_a_meter(void) {
   TEST_ASSERT_EQUAL_size_t(202, offsetof(Settings, meterSegW));
   TEST_ASSERT_EQUAL_size_t(203, offsetof(Settings, meterSegGap));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   TEST_ASSERT_EQUAL_size_t(V14_SIZE, V15_SIZE);
 
   Settings source;
@@ -1088,7 +1089,7 @@ static void a_version_12_blob_keeps_the_mode_of_the_band_it_was_on(void) {
    * one for the band the radio was left on, so a radio that was seeking is
    * still seeking after the update rather than back on manual. */
   TEST_ASSERT_EQUAL_size_t(199, offsetof(Settings, tuneMode));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
 
   Settings source;
   settingsDefaults(&source);
@@ -1518,7 +1519,7 @@ static void a_version_15_blob_is_not_read_past_its_end(void) {
 static void a_version_16_blob_does_not_read_its_padding_as_a_theme(void) {
   TEST_ASSERT_EQUAL_size_t(206, offsetof(Settings, theme));
   TEST_ASSERT_EQUAL_size_t(207, offsetof(Settings, customTheme));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
 
   Settings source;
   settingsDefaults(&source);
@@ -1607,7 +1608,7 @@ static void a_version_17_blob_does_not_carry_over_its_theme(void) {
  */
 static void a_version_18_blob_does_not_read_its_padding_as_a_rotation(void) {
   TEST_ASSERT_EQUAL_size_t(246, offsetof(Settings, displayRotation));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
 
   Settings source;
   settingsDefaults(&source);
@@ -1722,7 +1723,7 @@ static void a_version_21_theme_is_kept(void) {
  */
 static void a_version_21_blob_gets_the_dx_defaults(void) {
   TEST_ASSERT_EQUAL_size_t(251, offsetof(Settings, dxStopRule));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.startFreqKHz = 95000;
@@ -1753,7 +1754,7 @@ static void a_version_21_blob_gets_the_dx_defaults(void) {
  * region. */
 static void a_version_22_blob_gets_the_default_region(void) {
   TEST_ASSERT_EQUAL_size_t(262, offsetof(Settings, rdsRegion));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.startFreqKHz = 95000;
@@ -1789,7 +1790,7 @@ static void a_version_23_blob_keeps_north_america(void) {
  * it. */
 static void a_version_23_blob_gets_the_radio_text_logged(void) {
   TEST_ASSERT_EQUAL_size_t(263, offsetof(Settings, dxLogRt));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.rdsRegion = RDS_REGION_NORTH_AMERICA;
@@ -1881,7 +1882,7 @@ static void a_blob_loads_with_no_offset_and_the_fade_on(void) {
  * theme it had is kept by night as well as by day. */
 static void a_version_26_blob_keeps_its_theme_at_night(void) {
   TEST_ASSERT_EQUAL_size_t(267, offsetof(Settings, nightTheme));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.theme = 10;
@@ -1936,7 +1937,7 @@ static void a_version_27_blob_gets_the_hotspot_on_auto(void) {
 static void a_version_28_blob_gets_wifi_and_the_web_server_on(void) {
   TEST_ASSERT_EQUAL_size_t(269, offsetof(Settings, webEnabled));
   TEST_ASSERT_EQUAL_size_t(270, offsetof(Settings, wifiEnabled));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.hotspot = WIFI_HOTSPOT_OFF;
@@ -2002,7 +2003,7 @@ static void a_version_30_blob_keeps_its_auto_off_time(void) {
  * zeroed, and a stray byte reads as off rather than costing the struct. */
 static void the_update_check_in_version_31_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_size_t(274, offsetof(Settings, updateCheck));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.autoOffMinutes = 45;
@@ -2027,7 +2028,7 @@ static void the_update_check_in_version_31_padding_reads_as_off(void) {
  * 1 is off, and a stray byte reads as on rather than costing the struct. */
 static void the_touch_switch_in_version_31_padding_reads_as_on(void) {
   TEST_ASSERT_EQUAL_size_t(275, offsetof(Settings, touchOff));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.updateCheck = 1;
@@ -2065,11 +2066,12 @@ static void pi_squelch_and_audio_cues_start_off_and_stray_bytes_read_as_off(
   source.piSquelch = 1;
   memcpy((uint8_t *)&source + offsetof(Settings, version), &version,
          sizeof(version));
-  TEST_ASSERT_TRUE(
-      settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
+  source.size = V33_SIZE;
+  TEST_ASSERT_TRUE(settingsFromBlob((const uint8_t *)&source, V33_SIZE, &out));
   TEST_ASSERT_EQUAL_UINT8(0, out.piSquelch);
   TEST_ASSERT_EQUAL_UINT8(0, out.audioCues);
   source.version = SETTINGS_VERSION;
+  source.size = (uint16_t)sizeof(source);
   source.piSquelch = 9;
   source.audioCues = 3;
   TEST_ASSERT_TRUE(
@@ -2084,9 +2086,9 @@ static void touch_off_survives_a_newer_blob(void) {
   Settings source;
   settingsDefaults(&source);
   source.touchOff = 1;
-  uint8_t blob[V33_SIZE + 8];
+  uint8_t blob[V35_SIZE + 8];
   memset(blob, 0, sizeof(blob));
-  memcpy(blob, &source, V33_SIZE);
+  memcpy(blob, &source, V35_SIZE);
   uint16_t version = SETTINGS_VERSION + 1;
   uint16_t size = (uint16_t)sizeof(blob);
   memcpy(blob + offsetof(Settings, version), &version, sizeof(version));
@@ -2105,8 +2107,8 @@ static void touch_off_survives_a_newer_blob(void) {
  * struct. */
 static void the_pc_link_in_version_32_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_size_t(277, offsetof(Settings, pcLink));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
-  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_UINT16(35, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   TEST_ASSERT_EQUAL_UINT8(0, source.pcLink);
@@ -2132,9 +2134,9 @@ static void the_pc_link_survives_a_newer_blob(void) {
   Settings source;
   settingsDefaults(&source);
   source.pcLink = 1;
-  uint8_t blob[V33_SIZE + 8];
+  uint8_t blob[V35_SIZE + 8];
   memset(blob, 0, sizeof(blob));
-  memcpy(blob, &source, V33_SIZE);
+  memcpy(blob, &source, V35_SIZE);
   uint16_t version = SETTINGS_VERSION + 1;
   uint16_t size = (uint16_t)sizeof(blob);
   memcpy(blob + offsetof(Settings, version), &version, sizeof(version));
@@ -2153,8 +2155,8 @@ static void the_pc_link_survives_a_newer_blob(void) {
  * a newer firmware's blob keeps it on. */
 static void the_battery_check_in_version_32_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_size_t(278, offsetof(Settings, batteryCheck));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
-  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_UINT16(35, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   TEST_ASSERT_EQUAL_UINT8(0, source.batteryCheck);
@@ -2173,7 +2175,7 @@ static void the_battery_check_in_version_32_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_UINT8(0, out.batteryCheck);
   TEST_ASSERT_EQUAL_UINT8(1, out.pcLink);
 
-  uint8_t newer[V33_SIZE + 8];
+  uint8_t newer[V35_SIZE + 8];
   memset(newer, 0, sizeof(newer));
   source.batteryCheck = 1;
   memcpy(newer, &source, V33_SIZE);
@@ -2194,7 +2196,7 @@ static void the_battery_check_in_version_32_padding_reads_as_off(void) {
  * rather than costing the struct; a newer firmware's blob keeps it. */
 static void the_language_in_version_32_padding_reads_as_english(void) {
   TEST_ASSERT_EQUAL_size_t(279, offsetof(Settings, language));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   TEST_ASSERT_EQUAL_UINT8(TXT_ENGLISH, source.language);
@@ -2213,7 +2215,7 @@ static void the_language_in_version_32_padding_reads_as_english(void) {
   TEST_ASSERT_EQUAL_UINT8(TXT_ENGLISH, out.language);
   TEST_ASSERT_EQUAL_UINT8(1, out.batteryCheck);
 
-  uint8_t newer[V33_SIZE + 8];
+  uint8_t newer[V35_SIZE + 8];
   memset(newer, 0, sizeof(newer));
   source.language = TXT_GERMAN;
   memcpy(newer, &source, V33_SIZE);
@@ -2232,7 +2234,7 @@ static void the_language_in_version_32_padding_reads_as_english(void) {
  * starts with, and the rest of it is kept. */
 static void a_version_31_blob_gets_the_default_keypad_timeout(void) {
   TEST_ASSERT_EQUAL_size_t(V31_SIZE, offsetof(Settings, keypadTimeoutS));
-  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_UINT16(35, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   source.touchOff = 1;
@@ -2252,7 +2254,7 @@ static void a_version_31_blob_gets_the_default_keypad_timeout(void) {
  * starts with, and the rest of it is kept. */
 static void a_version_32_blob_gets_the_default_menu_timeout(void) {
   TEST_ASSERT_EQUAL_size_t(V32_SIZE, offsetof(Settings, menuTimeoutS));
-  TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
+  TEST_ASSERT_EQUAL_size_t(V35_SIZE, sizeof(Settings));
   Settings source;
   settingsDefaults(&source);
   source.keypadTimeoutS = 45;
@@ -2502,8 +2504,67 @@ static void a_display_rotation_outside_the_two_real_ones_is_refused(void) {
   TEST_ASSERT_FALSE(settingsValid(&s));
 }
 
+static Settings withFixedAddress(void) {
+  Settings s;
+  settingsDefaults(&s);
+  settingsSetWifi(&s, "home", "password1");
+  s.ipFixed = 1;
+  s.ipAddress = 0xC0A80128;
+  s.ipMask = 0xFFFFFF00;
+  s.ipGateway = 0xC0A80101;
+  return s;
+}
+
+static void a_fixed_address_has_to_be_usable(void) {
+  Settings s = withFixedAddress();
+  TEST_ASSERT_TRUE(settingsValid(&s));
+  s.ipGateway = 0xC0A80201;
+  TEST_ASSERT_FALSE(settingsValid(&s));
+  s.ipFixed = 0;
+  TEST_ASSERT_TRUE(settingsValid(&s));
+
+  /* Stored unusable, it costs the address and not the other settings. */
+  s.ipFixed = 1;
+  Settings out;
+  TEST_ASSERT_TRUE(settingsFromBlob(&s, sizeof(s), &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.ipFixed);
+  TEST_ASSERT_EQUAL_STRING("home", out.wifiSsid);
+}
+
+static void a_fixed_address_and_older_or_newer_blobs(void) {
+  /* Version 34 held nothing where the switch now sits. */
+  Settings s = withFixedAddress();
+  s.version = 34;
+  s.size = V33_SIZE;
+  Settings out;
+  TEST_ASSERT_TRUE(settingsFromBlob(&s, V33_SIZE, &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.ipFixed);
+
+  s = withFixedAddress();
+  uint8_t newer[V35_SIZE + 8];
+  memset(newer, 0, sizeof(newer));
+  s.version = SETTINGS_VERSION + 1;
+  s.size = (uint16_t)sizeof(newer);
+  memcpy(newer, &s, V35_SIZE);
+  TEST_ASSERT_TRUE(settingsFromBlob(newer, sizeof(newer), &out));
+  TEST_ASSERT_EQUAL_UINT8(1, out.ipFixed);
+  TEST_ASSERT_EQUAL_HEX32(0xC0A80128, out.ipAddress);
+}
+
+static void another_network_drops_the_fixed_address(void) {
+  Settings s = withFixedAddress();
+  TEST_ASSERT_TRUE(settingsSetWifi(&s, "home", "password2"));
+  TEST_ASSERT_EQUAL_UINT8(1, s.ipFixed);
+  TEST_ASSERT_TRUE(settingsSetWifi(&s, "other", "password2"));
+  TEST_ASSERT_EQUAL_UINT8(0, s.ipFixed);
+  TEST_ASSERT_EQUAL_UINT32(0, s.ipAddress);
+}
+
 int main(int, char **) {
   UNITY_BEGIN();
+  RUN_TEST(a_fixed_address_has_to_be_usable);
+  RUN_TEST(another_network_drops_the_fixed_address);
+  RUN_TEST(a_fixed_address_and_older_or_newer_blobs);
   RUN_TEST(defaults_are_valid_and_have_no_wifi);
   RUN_TEST(settings_survive_a_round_trip_through_bytes);
   RUN_TEST(a_blob_from_a_newer_firmware_is_read_up_to_the_known_fields);

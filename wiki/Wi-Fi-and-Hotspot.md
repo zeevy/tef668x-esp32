@@ -42,6 +42,15 @@ The name can be up to 32 characters and the passphrase up to 64. For an open net
 
 Saving new details makes the radio try that network at once. If Hotspot was On, saving a network sets it back to Auto.
 
+## A fixed IP address
+
+The router gives the radio its address. To keep one address of your choice, open the web page's [Network](Web-Page.md#network) screen, press **Change** on the **IP address** row, pick **Fixed** and save. The form starts with the address in use, so saving it as it is keeps that address. Choose an address your router does not give to other devices.
+
+- The IP address, the subnet mask and the gateway have to belong together, or the radio refuses them. An empty DNS server means the gateway.
+- A wrong address leaves the radio where the web page cannot reach it. On the radio, set **Menu > Connectivity > IP Address** back to `Auto`.
+- Saving another network's name goes back to `Auto`.
+- The menu cannot type an address. It can switch back to `Fixed` once one is saved.
+
 ## When the hotspot is On
 
 The hotspot has no password, so anyone in range can join it and reach the web page. With Hotspot set to On, the Wi-Fi form there needs the access PIN, so a passer-by cannot move the radio to another network. Keep your own PIN set.

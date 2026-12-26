@@ -78,6 +78,7 @@
   X(MENU_NEW_PIN, "PIN nua") \
   X(MENU_FMT_DIGIT_OF, "Digit %u as %u") \
   X(MENU_STATUS, "Stádas ceangail") \
+  X(MENU_FIXED, "Socraithe") \
   X(MENU_WEB_SERVER, "Freastalaí gréasáin") \
   X(MENU_FMT_PC_CONNECTED, "%u ceangailte") \
   X(MENU_WEB_ADDRESS, "Seoladh gréasáin") \
@@ -223,6 +224,7 @@
   X(RADIO_FMT_NO_BAND, "%s: gan bhanda") \
   X(COMMON_NOT_LOGGED, "Níor logáladh") \
   X(RADIO_FMT_LOGGED, "%s logáilte") \
+  X(RADIO_BATTERY_LOW, "Cadhnra íseal") \
   X(RADIO_CHECKING_UPDATES, "AG LORG NUASHONRUITHE\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Ag scanadh %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Theip ar nuashonrú") \

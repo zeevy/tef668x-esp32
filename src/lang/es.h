@@ -77,6 +77,7 @@
   X(MENU_NEW_PIN, "PIN nuevo") \
   X(MENU_FMT_DIGIT_OF, "Dígito %u de %u") \
   X(MENU_STATUS, "Estado de conexión") \
+  X(MENU_FIXED, "Fija") \
   X(MENU_WEB_SERVER, "Servidor web") \
   X(MENU_FMT_PC_CONNECTED, "Conectados: %u") \
   X(MENU_WEB_ADDRESS, "Dirección web") \
@@ -216,6 +217,7 @@
   X(RADIO_FMT_NO_BAND, "%s fuera de banda") \
   X(COMMON_NOT_LOGGED, "Sin registrar") \
   X(RADIO_FMT_LOGGED, "Registrada %s") \
+  X(RADIO_BATTERY_LOW, "Batería baja") \
   X(RADIO_CHECKING_UPDATES, "BUSCANDO ACTUALIZACIONES\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Escaneando %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Fallo al actualizar") \

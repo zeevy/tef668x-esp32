@@ -78,6 +78,7 @@
   X(MENU_NEW_PIN, "Uusi PIN") \
   X(MENU_FMT_DIGIT_OF, "Numero %u/%u") \
   X(MENU_STATUS, "Yhteyden tila") \
+  X(MENU_FIXED, "Kiinteä") \
   X(MENU_WEB_SERVER, "Web-palvelin") \
   X(MENU_FMT_PC_CONNECTED, "%u yhdistetty") \
   X(MENU_WEB_ADDRESS, "Verkko-osoite") \
@@ -224,6 +225,7 @@
   X(RADIO_FMT_NO_BAND, "Ei aluetta: %s") \
   X(COMMON_NOT_LOGGED, "Ei kirjattu") \
   X(RADIO_FMT_LOGGED, "Kirjattu %s") \
+  X(RADIO_BATTERY_LOW, "Akku vähissä") \
   X(RADIO_CHECKING_UPDATES, "PÄIVITYSTARKISTUS…") \
   X(RADIO_FMT_SCANNING, "Skannataan %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Päivitys epäonnistui") \

@@ -75,6 +75,7 @@
   X(MENU_NEW_PIN, "Ny PIN") \
   X(MENU_FMT_DIGIT_OF, "Siffra %u av %u") \
   X(MENU_STATUS, "Anslutningsstatus") \
+  X(MENU_FIXED, "Fast") \
   X(MENU_WEB_SERVER, "Webbserver") \
   X(MENU_FMT_PC_CONNECTED, "Anslutna: %u") \
   X(MENU_WEB_ADDRESS, "Webbadress") \
@@ -212,6 +213,7 @@
   X(RADIO_FMT_NO_BAND, "%s: inget band") \
   X(COMMON_NOT_LOGGED, "Ej loggad") \
   X(RADIO_FMT_LOGGED, "Loggad %s") \
+  X(RADIO_BATTERY_LOW, "Lågt batteri") \
   X(RADIO_CHECKING_UPDATES, "SÖKER UPPDATERINGAR\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skannar %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Uppdateringsfel") \

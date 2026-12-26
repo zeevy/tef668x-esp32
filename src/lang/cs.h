@@ -77,6 +77,7 @@
   X(MENU_NEW_PIN, "Nový PIN") \
   X(MENU_FMT_DIGIT_OF, "Číslice %u z %u") \
   X(MENU_STATUS, "Stav připojení") \
+  X(MENU_FIXED, "Pevná") \
   X(MENU_WEB_SERVER, "Webový server") \
   X(MENU_FMT_PC_CONNECTED, "Připojeno: %u") \
   X(MENU_WEB_ADDRESS, "Webová adresa") \
@@ -219,6 +220,7 @@
   X(RADIO_FMT_NO_BAND, "%s je mimo pásma") \
   X(COMMON_NOT_LOGGED, "Nezapsáno") \
   X(RADIO_FMT_LOGGED, "Zapsáno %s") \
+  X(RADIO_BATTERY_LOW, "Slabá baterie") \
   X(RADIO_CHECKING_UPDATES, "HLEDÁM AKTUALIZACE\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skenuji %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Aktualizace selhala") \

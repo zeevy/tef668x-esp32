@@ -796,6 +796,24 @@ static void a_text_with_no_terminator_ends_at_its_highest_segment(void) {
   TEST_ASSERT_EQUAL_STRING("FEVER 94.3 FM", rds.info.rt);
 }
 
+/* A station may send a new text without toggling the flag. Until the whole of
+ * it has arrived the last whole text stands, never a mix of the two. */
+static void a_new_text_under_the_same_flag_is_never_mixed_with_the_old(void) {
+  sendRtPass("OLD SONG PLAYING", 4);
+  sendRtPass("OLD SONG PLAYING", 4);
+  TEST_ASSERT_EQUAL_STRING("OLD SONG PLAYING", rds.info.rt);
+  for (int seg = 0; seg < 4; seg++) {
+    const char *t = "NEWS AT TEN NOW ";
+    RdsRead r = group(0x1234, blockB2A(false, (uint8_t)seg),
+                      pair(t[seg * 4], t[seg * 4 + 1]),
+                      pair(t[seg * 4 + 2], t[seg * 4 + 3]));
+    rdsFeed(&rds, &r);
+    TEST_ASSERT_EQUAL_STRING("OLD SONG PLAYING", rds.info.rt);
+  }
+  sendRtPass("NEWS AT TEN NOW ", 4);
+  TEST_ASSERT_EQUAL_STRING("NEWS AT TEN NOW", rds.info.rt);
+}
+
 /*
  * A steady bad signal must never shorten a text.
  *
@@ -2061,6 +2079,7 @@ int main(int, char **) {
   RUN_TEST(trailing_padding_is_not_part_of_the_text);
   RUN_TEST(the_short_text_of_a_two_b_group_decodes);
   RUN_TEST(the_flag_toggling_starts_a_new_text);
+  RUN_TEST(a_new_text_under_the_same_flag_is_never_mixed_with_the_old);
   RUN_TEST(the_flag_toggling_drops_a_text_that_was_being_built);
   RUN_TEST(a_damaged_text_block_leaves_its_characters_out);
   RUN_TEST(a_text_with_no_terminator_ends_at_its_highest_segment);

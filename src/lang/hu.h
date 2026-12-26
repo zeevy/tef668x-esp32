@@ -77,6 +77,7 @@
   X(MENU_NEW_PIN, "Új PIN") \
   X(MENU_FMT_DIGIT_OF, "Számjegy %u/%u") \
   X(MENU_STATUS, "Kapcsolat állapota") \
+  X(MENU_FIXED, "Rögzített") \
   X(MENU_WEB_SERVER, "Webszerver") \
   X(MENU_FMT_PC_CONNECTED, "%u csatlakozva") \
   X(MENU_WEB_ADDRESS, "Webcím") \
@@ -218,6 +219,7 @@
   X(RADIO_FMT_NO_BAND, "%s nincs sávban") \
   X(COMMON_NOT_LOGGED, "Nincs naplózva") \
   X(RADIO_FMT_LOGGED, "Naplózva: %s") \
+  X(RADIO_BATTERY_LOW, "Alacsony töltöttség") \
   X(RADIO_CHECKING_UPDATES, "FRISSÍTÉS KERESÉSE\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Szkennelés %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Sikertelen frissítés") \

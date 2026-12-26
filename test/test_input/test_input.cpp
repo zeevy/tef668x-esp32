@@ -52,6 +52,21 @@ static void one_click_anticlockwise_is_one_step_down(void) {
   TEST_ASSERT_EQUAL_INT8(-1, turnDown(&enc));
 }
 
+/* Both lines seen to change at once, so two of the four edges are lost. The
+ * half click left over must not be taken out of the turn back. */
+static void a_lost_edge_does_not_cost_the_click_that_turns_back(void) {
+  Encoder e;
+  encoderInit(&e, ENCODER_STANDARD, ENCODER_NORMAL);
+  encoderFeed(&e, false, false);
+  TEST_ASSERT_EQUAL_INT8(1, turnUp(&e));
+  TEST_ASSERT_EQUAL_INT8(1, turnUp(&e));
+  encoderFeed(&e, true, false);
+  encoderFeed(&e, false, true);
+  encoderFeed(&e, false, false);
+  TEST_ASSERT_EQUAL_INT8(-1, turnDown(&e));
+  TEST_ASSERT_EQUAL_INT8(1, turnUp(&e));
+}
+
 static void a_reversed_encoder_counts_the_other_way(void) {
   Encoder e;
   encoderInit(&e, ENCODER_STANDARD, ENCODER_REVERSED);
@@ -808,6 +823,7 @@ int main(void) {
   RUN_TEST(the_first_reading_never_moves_the_dial);
   RUN_TEST(one_click_clockwise_is_one_step_up);
   RUN_TEST(one_click_anticlockwise_is_one_step_down);
+  RUN_TEST(a_lost_edge_does_not_cost_the_click_that_turns_back);
   RUN_TEST(a_reversed_encoder_counts_the_other_way);
   RUN_TEST(the_optical_encoder_needs_more_edges_for_one_click);
   RUN_TEST(a_line_that_does_not_move_reports_nothing);

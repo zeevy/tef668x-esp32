@@ -129,12 +129,13 @@
   X(MENU_FMT_DIGIT_OF, "Digit %u of %u", "Menu, under the Web PIN editor, the digit being set and how many there are") \
   X(MENU_STATUS, "Connection Status", "Menu row name, Connectivity > Network Info, read only") \
   X(MENU_HOTSPOT, "Hotspot", "Menu row name, Connectivity group: Auto, On or Off for the radio's own access point") \
+  X(MENU_FIXED, "Fixed", "IP Address value in Connectivity: the one typed in") \
   X(MENU_WEB_SERVER, "Web Server", "Menu row name, Connectivity group: On or Off for the pages, the API and updates over Wi-Fi") \
   X(MENU_PC_LINK, "PC Link", "Menu row name, Connectivity group: On or Off for XDR-GTK and FM-DX Webserver on port 7373; and the read only row in Connectivity > Network Info") \
   X(MENU_FMT_PC_CONNECTED, "%u connected", "Value of the PC Link row in Network Info: how many PCs are signed in") \
   X(MENU_WIFI, "Wi-Fi", "Menu row name, Connectivity group: On or Off for Wi-Fi at all") \
   X(MENU_WEB_ADDRESS, "Web Address", "Menu row name, Connectivity > Network Info, read only: the radio's name and port to type in a browser, or its address while the name is not announced") \
-  X(MENU_IP_ADDRESS, "IP Address", "Menu row name, Connectivity > Network Info, read only: the address the network gave the radio") \
+  X(MENU_IP_ADDRESS, "IP Address", "Menu row name: in Connectivity, how the address is got; in Network Info, read only, the address in use") \
   X(MENU_FMT_NAME_ADDRESS, "%s.local:%u", "Value of the Web Address row: the radio's name on the network and the web server's port") \
   X(MENU_WI_FI_NAME, "Wi-Fi Network", "Menu row name, Connectivity > Network Info, read only") \
   X(MENU_HOTSPOT_NAME, "Hotspot Name", "Menu row name, Connectivity > Network Info, read only, in place of Wi-Fi Network while the radio serves its hotspot") \
@@ -352,6 +353,7 @@
   X(BOOT_TOUCH, "Touch", "Boot screen step name: the touch chip answered") \
   X(RADIO_PRODUCT_NAME, "TEF668X", "Boot screen title (product); title of the message screen when the boot screen could not be built") \
   X(RADIO_FMT_LOGGED, "Logged %s", "Confirm text after a logbook write, %s is the frequency: on the name line of the radio screen, in the header of a DX page") \
+  X(RADIO_BATTERY_LOW, "Battery low", "Shown for a moment when the battery is low") \
   X(RADIO_CHECKING_UPDATES, "CHECKING FOR UPDATES\xE2\x80\xA6", "Line under the frequency panel, in place of the radio text, while the update check runs") \
   X(RADIO_FMT_SETUP, "Wi-Fi: %s   Open %s:%u", "Line under the frequency panel, scrolling, for the first 30 seconds the hotspot is up: the hotspot's name, then the address and port of the setup page") \
   X(RADIO_FMT_SCANNING, "Scanning %s %u/%u", "Line under the frequency panel, in place of the radio text, while a station scan runs: band, done, total") \

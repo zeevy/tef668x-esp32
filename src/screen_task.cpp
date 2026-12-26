@@ -27,6 +27,7 @@
 #include "core/update_screen.h"
 #include "core/version.h"
 #include "core/wifi_signal.h"
+#include "cue_task.h"
 #include "drivers/analog.h"
 #include "drivers/battery_adc.h"
 #include "drivers/display.h"
@@ -2382,6 +2383,11 @@ void screenTaskPoll(void) {
     if (batteryAdcRead(&mv)) {
       batteryFeed(&sBattery, mv, true);
     }
+  }
+  static BatteryWarn sWarn;
+  if (batteryWarnDue(&sWarn, &sBattery, nowMs)) {
+    screenTaskLogConfirm(txt(STR_RADIO_BATTERY_LOW));
+    cueTaskBatteryLow();
   }
   in.battery = &sBattery;
   in.batteryShow = sBatteryShow;
