@@ -149,19 +149,20 @@ static uint16_t dateOf(const char *s, size_t len) {
                     (s[0] - '0') * 10 + (s[1] - '0'));
 }
 
-/* Whether a dated line takes in `date`. With no start date it takes in none,
- * and with no end date it runs on. */
+/* Whether a dated line takes in `date`. With no start date it takes in none.
+ * With no end date it runs on for six months, the length of a season, which
+ * may be over the new year. */
 static bool inDates(const char *line, uint16_t date) {
   size_t len = 0;
   const char *s = field(line, FIELD_START, &len);
   const uint16_t from = s != NULL ? dateOf(s, len) : 0;
   s = field(line, FIELD_STOP, &len);
-  const uint16_t to = s != NULL ? dateOf(s, len) : 0;
+  uint16_t to = s != NULL ? dateOf(s, len) : 0;
   if (from == 0) {
     return false;
   }
   if (to == 0) {
-    return date >= from;
+    to = from > 700 ? (uint16_t)(from - 600) : (uint16_t)(from + 600);
   }
   return from <= to ? date >= from && date <= to : date >= from || date <= to;
 }

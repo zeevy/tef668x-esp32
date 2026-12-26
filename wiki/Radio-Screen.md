@@ -47,7 +47,7 @@ AM stations send no name. The radio can show one from the [EiBi schedule](http:/
 1. Download the current file from the EiBi site, such as `sked-b26.csv`. A new one comes out each season, in March and in October.
 2. On the [web page](Web-Page.md#system), open System and choose the file under Station list.
 
-The name line then shows the station listed for that frequency at this hour. `+2` after it means two more stations are listed at the same time, so what you hear may be one of those. Stations marked irregular in the list are shown every day. It shows once the dial has rested for a moment, only when the radio has the time from the network, and only when the preset has no name of its own. Letters outside plain English show as `?`. Lines for special days, such as one Saturday a month, are left out.
+The name line then shows the station listed for that frequency at this hour. `+2` after it means two more stations are listed at the same time, so what you hear may be one of those. Stations marked irregular in the list are shown every day. Lines the list gives for part of a season show only between their dates. It shows once the dial has rested for a moment, only when the radio has the time from the network, and only when the preset has no name of its own. Letters outside plain English show as `?`. Lines for special days, such as one Saturday a month, are left out.
 
 ## 3. Text line
 

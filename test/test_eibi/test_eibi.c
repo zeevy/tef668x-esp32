@@ -123,6 +123,8 @@ static void a_line_for_part_of_the_season_keeps_to_its_dates(void) {
   TEST_ASSERT_TRUE(between("1512", "0501", 103));
   TEST_ASSERT_FALSE(between("1512", "0501", 201));
   TEST_ASSERT_TRUE(between("0111", "", 1228));
+  TEST_ASSERT_TRUE(between("0111", "", 103));
+  TEST_ASSERT_FALSE(between("0111", "", 1031));
   TEST_ASSERT_FALSE(between("", "1511", 1228));
   TEST_ASSERT_FALSE(between("", "", 1228));
 }
@@ -217,7 +219,9 @@ static void lines_with_no_number_do_not_mislead_the_search(void) {
   }
   sFile = big;
   for (int i = 0; i < 300; i += 7) {
-    TEST_ASSERT_NOT_EQUAL(0, find((uint32_t)(1000 + i * 5)).name[0]);
+    char want[8];
+    snprintf(want, sizeof(want), "S%d", i);
+    TEST_ASSERT_EQUAL_STRING(want, find((uint32_t)(1000 + i * 5)).name);
   }
 }
 

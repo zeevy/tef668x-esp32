@@ -8,6 +8,7 @@
 #ifndef DRIVERS_EIBI_FS_H
 #define DRIVERS_EIBI_FS_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -39,7 +40,8 @@ uint32_t eibiFsSize(void);
 /* Goes up with each file taken or removed. */
 uint32_t eibiFsGeneration(void);
 
-void eibiFsRemove(void);
+/* False when the file is still there. */
+bool eibiFsRemove(void);
 
 /* The read callback `eibiFind` takes; `ctx` is not used. */
 size_t eibiFsRead(void *ctx, uint32_t offset, char *out, size_t len);

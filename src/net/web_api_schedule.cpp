@@ -7,6 +7,7 @@
 #include "net/web_api_internal.h"
 #include "net/web_internal.h"
 #include "schedule_name.h"
+#include "sleep_task.h"
 
 #include <Arduino.h>
 
@@ -71,6 +72,7 @@ static void handleScheduleDone(void) {
   if (!sSigned && !requireAuth(false)) {
     return;
   }
+  sleepTaskUsed();
   if (!sGot) {
     apiFail(400, "Send the schedule file as an upload.");
   } else if (sResult == EIBI_FS_NOT_SCHEDULE) {
@@ -95,7 +97,10 @@ static void handleScheduleDelete(void) {
   if (!requireAuth(false)) {
     return;
   }
-  eibiFsRemove();
+  if (!eibiFsRemove()) {
+    apiFail(503, "Not removed: the storage did not take it.");
+    return;
+  }
   DebugLog.println(F("[web] schedule removed"));
   sWeb->server.send(200, "text/plain", "Schedule removed.\n");
 }

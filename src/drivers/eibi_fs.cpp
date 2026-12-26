@@ -130,10 +130,12 @@ uint32_t eibiFsGeneration(void) {
   return sGeneration;
 }
 
-void eibiFsRemove(void) {
+bool eibiFsRemove(void) {
   letGo();
-  LittleFS.remove(EIBI_PATH);
+  const bool gone = !LittleFS.exists(EIBI_PATH) || LittleFS.remove(EIBI_PATH);
+  sNone = false;
   sGeneration++;
+  return gone;
 }
 
 size_t eibiFsRead(void *ctx, uint32_t offset, char *out, size_t len) {

@@ -20,7 +20,7 @@ extern "C" {
 #define EIBI_NAME_LEN 24
 #define EIBI_LINE_MAX 160
 /* The most reads one lookup makes. The real file takes about 32, and a
- * frequency with a hundred rows about 150, so past this the file is not the
+ * frequency with a hundred rows about 230, so past this the file is not the
  * schedule and no name is given. */
 #define EIBI_READS_MAX 400
 
