@@ -42,11 +42,11 @@ No. It is shown as CT on the first RDS page, but the radio's clock comes from th
 
 ### How do I save a preset on the radio?
 
-You cannot, on the radio itself. A station scan fills the empty presets. Presets can be saved, changed and deleted on the web page's [Presets](Web-Page.md#presets) screen, set one at a time over the HTTP API, or loaded from a CSV file. See [Presets and Station Scan](Presets-and-Station-Scan.md).
+Open the menu and pick **Go To > Save Current Station**. A station scan can also fill the empty presets. The web page's [Presets](Web-Page.md#presets) screen, the HTTP API and a CSV file can add, change and delete presets. See [Presets and Station Scan](Presets-and-Station-Scan.md).
 
 ### How do I delete a station from the station log?
 
-On the web page's [Station log](Web-Page.md#station-log) screen: open the station and press **Delete**. It cannot be done on the radio itself. The log keeps the last 250 stations and drops the oldest when it is full. See [Station Log](Station-Log.md).
+On the radio, open **Stations > Station Log**, open the station and press **Delete** twice. On the web page, open the [Station log](Web-Page.md#station-log) screen, open the station and press **Delete**. The log keeps the last 250 stations and drops the oldest when it is full. See [Station Log](Station-Log.md).
 
 ### Why does the first key press do nothing?
 

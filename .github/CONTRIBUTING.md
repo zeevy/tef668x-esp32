@@ -9,7 +9,7 @@ Follow [Building and flashing](../README.md#building-and-flashing) in the README
 ## Make a change
 
 1. Cut a branch from the latest `master`. One change per branch.
-2. Run `tools/check.sh`. It builds the firmware, runs the unit tests, checks coverage (95% at least), runs static analysis and checks the formatting. CI runs the same script.
+2. Run `tools/check.sh`. It runs nine checks: build, unit tests, coverage (95% at least), static analysis, format, fonts, English-only web text, the web page and the image size. The web check needs Node 24.21.0. CI runs the same script.
 3. If you have a radio, flash it and check the change on the radio. Say in the pull request what you checked.
 4. Open a pull request into `master`. It is squash merged, so the whole change becomes one commit.
 

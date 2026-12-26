@@ -2,7 +2,7 @@
 
 The radio serves its own web page, so you can control it from a phone or a laptop on the same network. Open `http://tef668x.local:8080`, or the radio's address with port 8080. If the name does not open, see [First Start and Wi-Fi](First-Start-and-Wi-Fi.md#if-tef668xlocal-does-not-open).
 
-No internet is needed. The whole page is one file inside the radio, about 56 KB gzipped. The browser keeps a copy of it. Each time you open the page, the browser asks the radio if the page has changed. It downloads the page again only after a new firmware brings a new one.
+No internet is needed. The whole page is one file inside the radio, about 60 KB gzipped. The browser keeps a copy of it. Each time you open the page, the browser asks the radio if the page has changed. It downloads the page again only after a new firmware brings a new one.
 
 In the pictures on this page the network name and the address are placeholders.
 
@@ -292,7 +292,7 @@ It also shows sweeps started elsewhere: on the radio, from a PC's [spectral scan
 
 ![The Settings screen, on the FM reception group](images/web-settings.png)
 
-The settings of the radio's menu, in the same groups: **Sound**, **FM reception**, **AM reception**, **Display**, **Controls**, **Clock**, **DX scanner** and **Auto off**. What each setting does is in the [Menu Guide](Menu-Guide.md).
+The settings of the radio's menu, in similar groups: **Sound**, **FM reception**, **AM reception**, **Display**, **Controls**, **Clock**, **DX scanner** and **Auto off**. What each setting does is in the [Menu Guide](Menu-Guide.md).
 
 **The top card** has gears behind it. It shows the open group, how many settings it has, and a chip for the radio's own save: **Saved**, **Saving in** a few seconds, **Saving by itself is off**, or **The last save failed**. Each group is a tile: beside the group on a laptop, under it on a phone. Tap a tile to open that group. Its settings are in the card under it, one row each.
 

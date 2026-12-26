@@ -79,6 +79,6 @@ By touch, with Touch On:
 | The left half of the top line, with the title | Tap | Closes the band scope, as a tap of MODE |
 | The right half of the top line, with `Full` or the span | Tap | The whole band or the span, as a tap of BAND |
 
-It stays open after a tune, so you can step from station to station. It closes when you open the menu or another screen, and when the band leaves FM. A sweep that is running stops when it closes. The check for new firmware waits while it is open.
+It stays open after a tune, so you can step from station to station. It closes when you open the menu or another screen, and when the band changes. A sweep that is running stops when it closes. The check for new firmware waits while it is open.
 
 In a browser, the web page's [Band scope](Web-Page.md#band-scope) screen sweeps the whole band or a span, once or over and over, and draws each sweep with a waterfall of the sweeps before it. It saves the sweep as a picture or a CSV, and a tap on the chart tunes there. From a PC, `POST /api/scope` makes the same sweep, see [HTTP API](HTTP-API.md#band-scope). A spectral scan from XDR-GTK or FM-DX Webserver shows here too, labelled with its own width; see [PC Tools](PC-Tools.md#spectral-scan).
