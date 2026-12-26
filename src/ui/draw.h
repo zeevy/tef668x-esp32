@@ -253,11 +253,16 @@ int16_t uiFrameTitleEnd(const UiFrame *f);
 typedef enum {
   UI_SLEEP_NONE = 0, /* Auto off is off. */
   UI_SLEEP_ON,       /* On, more than five minutes to go. */
-  UI_SLEEP_SOON      /* The last five minutes. */
+  UI_SLEEP_SOON,     /* The last five minutes. */
+  UI_SLEEP_LOCKED    /* The keys are locked: a lock stands in this place. */
 } UiSleepMark;
 
 void uiSetSleepMark(UiSleepMark mark);
 UiSleepMark uiSleepMark(void);
+
+/* Show the lock in the sleep mark's place on every header, while the keys are
+ * locked, since a person who finds the keys dead has to see why. */
+void uiSetKeyLockMark(bool locked);
 
 /* Show or hide one screen's copy of the mark, in its colour. True when it is
  * shown, so the caller places it. */

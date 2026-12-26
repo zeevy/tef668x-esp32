@@ -163,6 +163,7 @@ typedef enum {
   ROW_GOTO_LOG,
   ROW_GOTO_SAVE,
   ROW_GOTO_SLEEP,
+  ROW_GOTO_LOCK,
   ROW_PRESET_ENTRY,
   ROW_AUTO_OFF,
   ROW_UPDATE_CHECK,
@@ -343,6 +344,7 @@ static const MenuRow kGotoRows[] = {
     ACTION(STR_MENU_GO_TO_LOG, ROW_GOTO_LOG),
     ACTION(STR_MENU_GO_TO_SAVE, ROW_GOTO_SAVE),
     ACTION(STR_MENU_GO_TO_SLEEP, ROW_GOTO_SLEEP),
+    ACTION(STR_MENU_GO_TO_LOCK, ROW_GOTO_LOCK),
 };
 
 /*
@@ -3033,6 +3035,11 @@ static void fire(const MenuRow *row) {
       /* On the radio screen, which shows the band it reached. */
       menuTaskClose();
       inputNextBand();
+      return;
+    case ROW_GOTO_LOCK:
+      /* On the radio screen, which shows the lock mark. */
+      menuTaskClose();
+      inputSetKeyLock(true);
       return;
     case ROW_GOTO_LOG:
       /* On the radio screen, which shows the Logged mark. */

@@ -150,6 +150,9 @@ ICON_CODEPOINTS = (
     ("swap_horiz", 0xE8D4, "the tuning mode tile on the radio screen: what the"
                            " knob does when it is turned"),
 )
+# The line height every place that draws a symbol was laid out for.
+ICON_LINE_HEIGHT = 15
+
 ICONS = ",".join("0x%04X" % c for _, c, _ in ICON_CODEPOINTS)
 
 # Cut from the filled style into the same face: the outline of a person in bed
@@ -157,6 +160,7 @@ ICONS = ",".join("0x%04X" % c for _, c, _ in ICON_CODEPOINTS)
 ICON_FILLED_CODEPOINTS = (
     ("hotel", 0xE53A, "auto off is on, and in the main colour the radio sleeps"
                       " within five minutes, in the header"),
+    ("lock", 0xE899, "the keys are locked, in the header"),
 )
 ICONS_FILLED = ",".join("0x%04X" % c for _, c, _ in ICON_FILLED_CODEPOINTS)
 
@@ -435,7 +439,26 @@ def convert(source, name, pixels, glyphs, extra=None, fallback=None,
          "--lv-font-name", font_name,
          "-o", out],
         check=True)
+    if name == "icons":
+        hold_line_height(out, ICON_LINE_HEIGHT)
     return out
+
+
+def hold_line_height(path, height):
+    """Keep a face's line `height` pixels high. A glyph whose top is above it
+    is moved down to fit: every symbol is placed from the top of its line, so
+    one tall glyph would otherwise move all the others down with it."""
+    def lower(m):
+        box, ofs = int(m.group(2)), int(m.group(4))
+        return "%s%d%s%d" % (m.group(1), box, m.group(3),
+                             min(ofs, height - box))
+
+    with open(path) as f:
+        text = f.read()
+    text = re.sub(r"(\.box_h = )(\d+)(,[^}]*?\.ofs_y = )(-?\d+)", lower, text)
+    text = re.sub(r"(\.line_height = )\d+", r"\g<1>%d" % height, text)
+    with open(path, "w") as f:
+        f.write(text)
 
 
 def check():
