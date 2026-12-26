@@ -61,7 +61,7 @@ Most answers are one line of plain text, ending in a newline. The status code sa
 | 403 | Not signed in: `Enter the access PIN first.` |
 | 404 | Under `/api/`, no such route or the wrong method: `Nothing on the API answers this. Check the path, and whether it takes GET or POST.` Also an empty preset or a catch no longer in the list. Any other unknown path, such as `/radio` from an older firmware, is sent to `/`, the web page |
 | 409 | Not now. For a key or a touch: `The last key sent has not been handled yet. Send again.` For a key or a touch also while the keys are locked. For a touch also when Touch is Off, the screen is dark or held by another screen, the calibration screen is open, or a finger could not make that gesture there |
-| 413 | A form or text body over 16384 bytes. A firmware upload is not limited by this |
+| 413 | A form or text body over 16384 bytes. A firmware upload and a schedule upload are not limited by this |
 | 429 | Too many wrong PINs |
 | 500 | It could not be stored |
 | 502 | `Not done: the tuner did not take it, and the radio is trying again.` |
@@ -590,6 +590,14 @@ Saved. It will come up on 106.40 MHz, squelch Off.
 | `POST /wifi` | Yes, except on the setup hotspot | Saves a network, fields `sid` and `pwd`. Answers 400 for a missing or empty `sid` |
 
 `/auth`, `/update`, `/update/install`, `/reboot`, `/setpin` and `/wifi` answer as the API does: one line of plain text, with the status code saying how it went. A right PIN on `/auth` gets 200 `Signed in.` with the session cookie, and a call without a session gets 403 `Enter the access PIN first.`
+
+## Station list
+
+| Call | PIN | What it does |
+|---|---|---|
+| `GET /api/schedule` | No | `{"size":488257,"us":14783}`: the bytes held, 0 for none, and how long the last lookup took in microseconds |
+| `POST /api/schedule` | Yes | Takes an EiBi `sked` CSV file as a multipart upload. Answers `Schedule saved.`, 400 for another file, 413 above 900 KB or when the storage is near full, 503 when the storage did not take it |
+| `POST /api/schedule/delete` | Yes | Removes the file |
 
 ## For measuring
 

@@ -44,16 +44,17 @@ typedef struct {
   ScreenWifi wifi;   /* What the network is doing. */
   bool rssiValid;    /* The link's strength below was read. */
   int8_t rssiDbm;    /* The link's strength, in dBm. */
-  const Battery *battery;  /* The battery readings, or NULL. */
-  BatteryShow batteryShow; /* How the battery is shown, if at all. */
-  const char *clock;       /* "14:05", or NULL until a server has answered. */
-  const char *date;        /* The date line, or NULL the same way. */
-  const char *fault;       /* What the tuner last refused, or NULL. */
-  const char *logConfirm;  /* "Logged 106.40" while it holds, or NULL. */
-  const char *notice;      /* The line under the panel's message, or NULL. */
-  const char *setup;       /* How to reach the hotspot, or NULL. */
-  uint16_t holdPermille;   /* A finger's way to a hold on the panel, or 0. */
-  uint32_t nowMs;          /* The time, for the modulation meter's fall. */
+  const Battery *battery;   /* The battery readings, or NULL. */
+  BatteryShow batteryShow;  /* How the battery is shown, if at all. */
+  const char *clock;        /* "14:05", or NULL until a server has answered. */
+  const char *date;         /* The date line, or NULL the same way. */
+  const char *fault;        /* What the tuner last refused, or NULL. */
+  const char *logConfirm;   /* "Logged 106.40" while it holds, or NULL. */
+  const char *notice;       /* The line under the panel's message, or NULL. */
+  const char *setup;        /* How to reach the hotspot, or NULL. */
+  uint16_t holdPermille;    /* A finger's way to a hold on the panel, or 0. */
+  uint32_t nowMs;           /* The time, for the modulation meter's fall. */
+  const char *scheduleName; /* The schedule's station, or NULL. */
 } ScreenInputs;
 
 /*

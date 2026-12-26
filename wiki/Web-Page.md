@@ -348,6 +348,8 @@ Then one row each:
 - While a newer release is known, it shows its version and size. **Install** with its version asks first, then downloads it from GitHub, writes it and restarts the radio. If the radio does not join the Wi-Fi after that, it goes back to the version before. See [Updating](Updating.md).
 - **Update firmware**: **Choose a file** picks a firmware `.bin` built for this radio, and **Install this file** asks first, with the file's name and size, then sends it. The page shows how much has been sent, then "Writing. Do not switch the radio off." until the radio answers.
 
+**Station list**: **Choose a file** sends an EiBi schedule file, such as `sked-b26.csv`, which names stations on [LW, MW and SW](Radio-Screen.md#station-names-on-lw-mw-and-sw). The card shows the size held, and **Remove** deletes it.
+
 After an install or a restart, the page waits for the radio and says when it is back, with its version.
 
 ## First start on the hotspot

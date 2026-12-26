@@ -197,4 +197,5 @@ void webApiRegisterRoutes(WebContext *web) {
   webApiLogRoutes(web);
   webApiScreenRoutes(web);
   webApiTunerRoutes(web);
+  webApiScheduleRoutes(web);
 }

@@ -26,6 +26,11 @@ typedef enum {
 #define API_SETTLE_MS 500
 
 void apiFail(int code, const String &why);
+
+/* web_api_schedule.cpp: the station list, and the clearing of its upload's
+ * flags before the server takes the next request. */
+void webApiScheduleRoutes(WebContext *web);
+void webApiScheduleNewRequest(void);
 /* A 503 for a radio that is busy for a moment, with `Retry-After: 1`, so a
  * script is told when to ask again. Not for a 503 that waiting a second
  * does not clear, such as a store that did not start. */

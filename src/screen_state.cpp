@@ -285,6 +285,9 @@ void screenStateBuild(ScreenBuild *b, const ScreenInputs *in,
   /* A channel may have no name at all, and an empty one is not a name. */
   if (b->channelName[0] != '\0') {
     state.memoryName = b->channelName;
+  } else if (!fm) {
+    /* What the broadcast schedule lists, where the channel has no name. */
+    state.memoryName = in->scheduleName;
   }
 
   /* The clock and the date, only once a server has answered: see where
