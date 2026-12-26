@@ -82,6 +82,7 @@
   X(MENU_FMT_PC_CONNECTED, "%u yhdistetty") \
   X(MENU_WEB_ADDRESS, "Verkko-osoite") \
   X(MENU_IP_ADDRESS, "IP-osoite") \
+  X(MENU_FIXED, "Kiinteä") \
   X(MENU_WI_FI_NAME, "Wi-Fi-verkko") \
   X(MENU_HOTSPOT_NAME, "Hotspotin nimi") \
   X(MENU_MAC, "MAC-osoite") \
@@ -224,6 +225,7 @@
   X(RADIO_FMT_NO_BAND, "Ei aluetta: %s") \
   X(COMMON_NOT_LOGGED, "Ei kirjattu") \
   X(RADIO_FMT_LOGGED, "Kirjattu %s") \
+  X(RADIO_BATTERY_LOW, "Akku vähissä") \
   X(RADIO_CHECKING_UPDATES, "PÄIVITYSTARKISTUS…") \
   X(RADIO_FMT_SCANNING, "Skannataan %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Päivitys epäonnistui") \

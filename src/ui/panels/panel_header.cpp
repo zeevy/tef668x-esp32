@@ -13,6 +13,7 @@
  */
 #include "../draw.h"
 #include "../panel.h"
+#include "core/battery.h"
 
 /* Where the words sit, in rows down from the top of the band. */
 #define BAND_BASE 21
@@ -37,10 +38,6 @@ static_assert(MENU_ZONE_W - BAND_AFTER_MENU_X <= 2,
 /* From the battery to the volts after it, closer than the header's gap, so
  * the two read as one item. */
 #define BATT_TEXT_GAP 3
-/* A fifth of a lithium cell is about half an hour of listening, which is
- * enough notice to find a cable. */
-#define BATT_LOW_PERCENT 20
-
 static PanelRect sAt;
 static lv_obj_t *sBand;
 static lv_obj_t *sMeterBand;
@@ -182,7 +179,7 @@ static void show(const ScreenState *s) {
   const uint8_t pct = !haveBattery              ? 0
                       : s->batteryPercent > 100 ? 100
                                                 : s->batteryPercent;
-  const bool low = haveBattery && pct <= BATT_LOW_PERCENT;
+  const bool low = haveBattery && pct <= BATTERY_LOW_PERCENT;
   const ThemeColour edge = low ? t->fault : t->dead;
   uiShowIf(sBattBody, haveBattery);
   uiShowIf(sBattFill, haveBattery);

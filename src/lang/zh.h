@@ -84,6 +84,7 @@
   X(MENU_FMT_PC_CONNECTED, "已连接%u台") \
   X(MENU_WEB_ADDRESS, "网页地址") \
   X(MENU_IP_ADDRESS, "IP地址") \
+  X(MENU_FIXED, "固定") \
   X(MENU_WI_FI_NAME, "Wi-Fi网络") \
   X(MENU_HOTSPOT_NAME, "热点网络") \
   X(MENU_MAC, "MAC地址") \
@@ -229,6 +230,7 @@
   X(RADIO_FMT_NO_BAND, "%s不在波段内") \
   X(COMMON_NOT_LOGGED, "未记录") \
   X(RADIO_FMT_LOGGED, "已记录%s") \
+  X(RADIO_BATTERY_LOW, "电池电量低") \
   X(RADIO_CHECKING_UPDATES, "正在检查更新\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "%s搜台 %u/%u") \
   X(RADIO_UPDATE_FAILED, "更新失败") \

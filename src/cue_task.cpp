@@ -78,3 +78,11 @@ void cueTaskPoll(void) {
     sUnsent = !radioPlayCue(&cue);
   }
 }
+
+void cueTaskBatteryLow(void) {
+  if (sMode != CUES_OFF) {
+    static Cue cue;
+    cueTone(&cue, 400, 300);
+    (void)radioPlayCue(&cue);
+  }
+}

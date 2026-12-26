@@ -84,6 +84,7 @@
   X(MENU_FMT_PC_CONNECTED, "Підключено: %u") \
   X(MENU_WEB_ADDRESS, "Веб-адреса") \
   X(MENU_IP_ADDRESS, "IP-адреса") \
+  X(MENU_FIXED, "Вручну") \
   X(MENU_WI_FI_NAME, "Мережа Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Точка доступу") \
   X(MENU_MAC, "MAC-адреса") \
@@ -228,6 +229,7 @@
   X(RADIO_FMT_NO_BAND, "%s поза діапазонами") \
   X(COMMON_NOT_LOGGED, "Не записано") \
   X(RADIO_FMT_LOGGED, "Записано: %s") \
+  X(RADIO_BATTERY_LOW, "Низький заряд") \
   X(RADIO_CHECKING_UPDATES, "ПЕРЕВІРКА ОНОВЛЕНЬ\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Сканування %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Збій оновлення") \

@@ -79,6 +79,7 @@
   X(MENU_FMT_PC_CONNECTED, "%u verbunden") \
   X(MENU_WEB_ADDRESS, "Webadresse") \
   X(MENU_IP_ADDRESS, "IP-Adresse") \
+  X(MENU_FIXED, "Fest") \
   X(MENU_WI_FI_NAME, "Wi-Fi-Netz") \
   X(MENU_HOTSPOT_NAME, "Hotspot-Name") \
   X(MENU_MAC, "MAC-Adresse") \
@@ -205,6 +206,7 @@
   X(RADIO_FMT_NO_BAND, "%s: kein Band") \
   X(COMMON_NOT_LOGGED, "Nicht geloggt") \
   X(RADIO_FMT_LOGGED, "%s geloggt") \
+  X(RADIO_BATTERY_LOW, "Akku schwach") \
   X(RADIO_CHECKING_UPDATES, "SUCHE NACH UPDATES\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Scan %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Update-Fehler") \

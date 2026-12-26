@@ -11,6 +11,9 @@
 /* The Audio Cues setting, a CueMode. Loop task only. */
 void cueTaskSetMode(uint8_t mode);
 
+/* A low buzz for a low battery, while the cues are on. Loop task only. */
+void cueTaskBatteryLow(void);
+
 /* Call from loop(). It costs nothing while the cues are off. */
 void cueTaskPoll(void);
 

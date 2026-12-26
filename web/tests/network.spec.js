@@ -106,7 +106,7 @@ test('a new PIN: six digits, typed twice, then sign in with it', async ({ page }
   await radio(page);
   await page.goto('/#network');
   await expect(page.getByText('Still the default PIN: anyone on your network can change the radio')).toBeVisible();
-  await page.getByRole('button', { name: 'Change' }).nth(1).click();
+  await page.getByRole('button', { name: 'Change' }).nth(2).click();
   const pin = page.getByRole('dialog');
   await expect(pin).toContainText('The radio still uses the default PIN.');
   await pin.getByLabel('New PIN').fill('123456');
@@ -220,4 +220,25 @@ test('the web server turned off from here: the page says so and stops asking', a
   page.on('websocket', () => asked++);
   await page.waitForTimeout(3000);
   expect(asked).toBe(0);
+});
+
+test('a fixed address starts from the one in use, and Auto sends only the switch', async ({ page }) => {
+  const now = { ip: '', msk: '', gwy: '', dns: '', fip: 0, nip: '192.168.1.40', nmsk: '255.255.255.0', ngwy: '192.168.1.1', ndns: '192.168.1.1' };
+  await radio(page, { settings: now });
+  await page.goto('/#network');
+  await expect(page.getByText('Given by the router')).toBeVisible();
+  await page.getByRole('button', { name: 'Change' }).nth(1).click();
+  const form = page.getByRole('dialog');
+  await form.getByText('Fixed', { exact: true }).click();
+  await expect(form.getByLabel('Gateway')).toHaveValue('192.168.1.1');
+  await form.getByLabel('IP address').fill('192.168.1.50');
+  let sent = nextPost(page, '/api/settings');
+  await form.getByRole('button', { name: 'Save' }).click();
+  expect(await sent).toBe('fip=1&ip=192.168.1.50&msk=255.255.255.0&gwy=192.168.1.1&dns=192.168.1.1');
+  await expect(page.getByText('Fixed at 192.168.1.50')).toBeVisible();
+  await page.getByRole('button', { name: 'Change' }).nth(1).click();
+  await form.getByText('Auto', { exact: true }).click();
+  sent = nextPost(page, '/api/settings');
+  await form.getByRole('button', { name: 'Save' }).click();
+  expect(await sent).toBe('fip=0');
 });

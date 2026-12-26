@@ -80,6 +80,7 @@
   X(MENU_FMT_DIGIT_OF, "Цифра %u от %u") \
   X(MENU_STATUS, "Състояние") \
   X(MENU_HOTSPOT, "Точка за достъп") \
+  X(MENU_FIXED, "Фиксиран") \
   X(MENU_WEB_SERVER, "Уеб сървър") \
   X(MENU_FMT_PC_CONNECTED, "Свързани: %u") \
   X(MENU_WEB_ADDRESS, "Уеб адрес") \
@@ -228,6 +229,7 @@
   X(RADIO_FMT_NO_BAND, "%s: няма обхват") \
   X(COMMON_NOT_LOGGED, "Незаписано") \
   X(RADIO_FMT_LOGGED, "В дневника: %s") \
+  X(RADIO_BATTERY_LOW, "Батерията е изтощена") \
   X(RADIO_CHECKING_UPDATES, "ПРОВЕРКА ЗА НОВА ВЕРСИЯ\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Сканиране %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Неуспешно обновяване") \

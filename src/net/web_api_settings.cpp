@@ -6,6 +6,7 @@
 #include "web_internal.h"
 
 #include "core/clock.h"
+#include "core/ipv4.h"
 #include "core/settings_table.h"
 #include "core/squelch.h"
 #include "core/theme_colour.h"
@@ -43,6 +44,9 @@ static WebContext *sWeb = NULL;
  *   `dem`  The stored FM de-emphasis, in microseconds.
  *   `abw`  The width the AM bands come up on, kHz.
  *   `tzo`  The clock's offset from UTC, such as "+05:30".
+ *   `ip`, `msk`, `gwy`, `dns`  The fixed address, "" for none. Used while
+ *          `fip` is 1.
+ *   `nip`, `nmsk`, `ngwy`, `ndns`  The same four as in use now.
  *
  * Then every key of the settings table, as a number, the same keys POST
  * /api/settings takes and describes. Last, `cst`, the custom theme's nine
@@ -67,6 +71,29 @@ static void handleApiSettingsGet(void) {
    * not be read and the radio is running on the defaults, which otherwise
    * only shows as everything having gone back to how it was. */
   jsonBool(out, "ldd", settingsWereLoaded());
+  const uint32_t ips[4] = {st->ipAddress, st->ipMask, st->ipGateway, st->ipDns};
+  static const char *const kKeys[4] = {"ip", "msk", "gwy", "dns"};
+  for (int i = 0; i < 4; i++) {
+    char text[IPV4_TEXT_LEN];
+    ipv4Format(ips[i], text, sizeof(text));
+    out += F(",\"");
+    out += kKeys[i];
+    out += F("\":\"");
+    out += text;
+    out += F("\"");
+  }
+  /* What is in use now, for a form to start from. */
+  uint32_t now[4];
+  wifiAddressInUse(now);
+  for (int i = 0; i < 4; i++) {
+    char text[IPV4_TEXT_LEN];
+    ipv4Format(now[i], text, sizeof(text));
+    out += F(",\"n");
+    out += kKeys[i];
+    out += F("\":\"");
+    out += text;
+    out += F("\"");
+  }
   out += F(",\"sql\":\"");
   out += squelchModeName((SquelchMode)st->squelchMode);
   out += F("\"");
@@ -209,7 +236,8 @@ static const char *const kThemeColourNames[THEME_CUSTOM_COLOUR_COUNT] = {
 
 /* Whether `name` is one of the names POST /api/settings reads. */
 static bool takesSetting(const char *name) {
-  static const char *const kText[] = {"sid", "pwd", "pin", "tzo"};
+  static const char *const kText[] = {"sid", "pwd", "pin", "tzo",
+                                      "ip",  "msk", "gwy", "dns"};
   for (size_t i = 0; i < sizeof(kText) / sizeof(kText[0]); i++) {
     if (strcmp(name, kText[i]) == 0) {
       return true;
@@ -319,6 +347,25 @@ static void handleApiSettingsPost(void) {
     wantNow = true;
   }
 
+  /* The fixed address's four parts, text like `tzo`. Empty clears one. */
+  static const char *const kIpNames[4] = {"ip", "msk", "gwy", "dns"};
+  bool wantIp[4] = {false, false, false, false};
+  uint32_t pendingIp[4] = {0, 0, 0, 0};
+  for (int i = 0; i < 4; i++) {
+    if (!sWeb->server.hasArg(kIpNames[i])) {
+      continue;
+    }
+    String text = sWeb->server.arg(kIpNames[i]);
+    if (text.length() > 0 && !ipv4Parse(text.c_str(), &pendingIp[i])) {
+      apiFail(400, String(kIpNames[i]) +
+                       " has to be an address written like 192.168.1.40.");
+      return;
+    }
+    wantIp[i] = true;
+    wantStored = true;
+    wantNow = true;
+  }
+
   /*
    * The Custom slot's nine colours. Text, like `tzo`, so none of them fit
    * the numeric table above, and each is independent: a page that only
@@ -352,7 +399,7 @@ static void handleApiSettingsPost(void) {
      * endpoint accepts is not one it takes. `pwd` is accepted with `sid` and
      * is left out on purpose, being half of one answer rather than a
      * setting. */
-    String names = F("sid, pin, tzo, tc0..tc8");
+    String names = F("sid, pin, tzo, ip, msk, gwy, dns, tc0..tc8");
     for (size_t i = 0; i < settingsTableCount(); i++) {
       names += F(", ");
       names += settingsTableAt(i)->key;
@@ -390,6 +437,22 @@ static void handleApiSettingsPost(void) {
     }
   }
 
+  /* After the network, since a new one drops the old address. */
+  uint32_t *const kIpFields[4] = {&pending.ipAddress, &pending.ipMask,
+                                  &pending.ipGateway, &pending.ipDns};
+  for (int i = 0; i < 4; i++) {
+    if (wantIp[i]) {
+      *kIpFields[i] = pendingIp[i];
+    }
+  }
+  if (pending.ipFixed != 0 &&
+      !ipv4SetUsable(pending.ipAddress, pending.ipMask, pending.ipGateway)) {
+    apiFail(400,
+            "A fixed address needs ip, msk and gwy that belong together, "
+            "such as 192.168.1.40, 255.255.255.0 and 192.168.1.1.");
+    return;
+  }
+
   if (wantPin) {
     if (!accessPinParse(sWeb->server.arg("pin").c_str(), &newPin)) {
       apiFail(400, "A PIN is six digits.");
@@ -415,9 +478,16 @@ static void handleApiSettingsPost(void) {
   }
   /* Read before the store, which makes `pending` the live settings. Any of
    * the three can take the radio off the network this reply goes out on. */
-  const bool hotspotMoved = pending.hotspot != sWeb->settings->hotspot ||
-                            pending.webEnabled != sWeb->settings->webEnabled ||
-                            pending.wifiEnabled != sWeb->settings->wifiEnabled;
+  const bool hotspotMoved =
+      pending.hotspot != sWeb->settings->hotspot ||
+      pending.webEnabled != sWeb->settings->webEnabled ||
+      pending.wifiEnabled != sWeb->settings->wifiEnabled ||
+      pending.ipFixed != sWeb->settings->ipFixed ||
+      (pending.ipFixed != 0 &&
+       (pending.ipAddress != sWeb->settings->ipAddress ||
+        pending.ipMask != sWeb->settings->ipMask ||
+        pending.ipGateway != sWeb->settings->ipGateway ||
+        pending.ipDns != sWeb->settings->ipDns));
   /*
    * One call, shared with the menu: it checks, writes, applies and counts.
    *

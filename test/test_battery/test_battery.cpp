@@ -237,8 +237,37 @@ static void the_edges_of_the_plausible_range_are_readings(void) {
   TEST_ASSERT_EQUAL_UINT16(BATTERY_IMPLAUSIBLE_MV, batteryMilliVolts(&b));
 }
 
+static void a_low_battery_warns_once_and_again_after_a_while(void) {
+  Battery b;
+  batteryReset(&b);
+  BatteryWarn w = {0, 0, false};
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 0));
+  batteryTake(&b, 3900);
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 1));
+  batteryTake(&b, 3200);
+  TEST_ASSERT_TRUE(batteryWarnDue(&w, &b, 2));
+  /* The same reading says nothing again, however long it stays. */
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 2 + BATTERY_WARN_EVERY_MS));
+  batteryTake(&b, 3200);
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 1 + BATTERY_WARN_EVERY_MS));
+  batteryTake(&b, 3200);
+  TEST_ASSERT_TRUE(batteryWarnDue(&w, &b, 2 + BATTERY_WARN_EVERY_MS));
+  /* Just above the mark is not yet charged, so no new warning at once. */
+  batteryTake(&b, 3300);
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 3 + BATTERY_WARN_EVERY_MS));
+  batteryTake(&b, 3200);
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 4 + BATTERY_WARN_EVERY_MS));
+  batteryTake(&b, 3900);
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, &b, 5 + BATTERY_WARN_EVERY_MS));
+  batteryTake(&b, 3200);
+  TEST_ASSERT_TRUE(batteryWarnDue(&w, &b, 6 + BATTERY_WARN_EVERY_MS));
+  TEST_ASSERT_FALSE(batteryWarnDue(NULL, &b, 0));
+  TEST_ASSERT_FALSE(batteryWarnDue(&w, NULL, 0));
+}
+
 int main(void) {
   UNITY_BEGIN();
+  RUN_TEST(a_low_battery_warns_once_and_again_after_a_while);
   RUN_TEST(nothing_is_known_before_the_first_reading);
   RUN_TEST(a_reading_minutes_later_is_taken_as_it_stands);
   RUN_TEST(a_taken_reading_out_of_range_changes_nothing);

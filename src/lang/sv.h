@@ -79,6 +79,7 @@
   X(MENU_FMT_PC_CONNECTED, "Anslutna: %u") \
   X(MENU_WEB_ADDRESS, "Webbadress") \
   X(MENU_IP_ADDRESS, "IP-adress") \
+  X(MENU_FIXED, "Fast") \
   X(MENU_WI_FI_NAME, "Wi-Fi-nätverk") \
   X(MENU_HOTSPOT_NAME, "Hotspotnamn") \
   X(MENU_MAC, "MAC-adress") \
@@ -212,6 +213,7 @@
   X(RADIO_FMT_NO_BAND, "%s: inget band") \
   X(COMMON_NOT_LOGGED, "Ej loggad") \
   X(RADIO_FMT_LOGGED, "Loggad %s") \
+  X(RADIO_BATTERY_LOW, "Lågt batteri") \
   X(RADIO_CHECKING_UPDATES, "SÖKER UPPDATERINGAR\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skannar %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Uppdateringsfel") \

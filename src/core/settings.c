@@ -1,6 +1,8 @@
 /* Implementation of the settings struct, its defaults and migration. */
 #include "settings.h"
 
+#include "core/ipv4.h"
+
 #include <stddef.h>
 #include <string.h>
 
@@ -75,7 +77,8 @@ static const uint16_t kSizeOfVersion[SETTINGS_VERSION + 1] = {
     [31] = 276,
     [32] = 280,
     [33] = 284,
-    [34] = (uint16_t)sizeof(Settings)};
+    [34] = 284,
+    [35] = (uint16_t)sizeof(Settings)};
 
 /*
  * Where the fields of each version end, which is not the same as its size.
@@ -132,7 +135,18 @@ static const size_t kFieldEndOfVersion[SETTINGS_VERSION + 1] = {
     [31] = offsetof(Settings, keypadTimeoutS),
     [32] = offsetof(Settings, menuTimeoutS),
     [33] = offsetof(Settings, piSquelch), /* padding */
-    [34] = sizeof(Settings)};
+    [34] = offsetof(Settings, ipFixed),   /* padding */
+    [35] = sizeof(Settings)};
+
+/* A fixed address that could not be used would leave the radio where nothing
+ * reaches it, so it goes back to asking the router. */
+static void repairVersion35(Settings *out) {
+  if (out->ipFixed > 1 ||
+      (out->ipFixed != 0 &&
+       !ipv4SetUsable(out->ipAddress, out->ipMask, out->ipGateway))) {
+    out->ipFixed = 0;
+  }
+}
 
 /* The same for version 34's two, which live in version 33's padding. */
 static void repairVersion34(Settings *out) {
@@ -313,6 +327,11 @@ void settingsDefaults(Settings *s) {
    * the radio was updated. */
   s->piSquelch = 0;
   s->audioCues = 0;
+  s->ipFixed = 0;
+  s->ipAddress = 0;
+  s->ipMask = 0;
+  s->ipGateway = 0;
+  s->ipDns = 0;
   /*
    * The custom slot's own starting colours, so picking it before ever
    * touching a colour wheel still shows a considered theme rather than a
@@ -386,6 +405,10 @@ bool settingsValid(const Settings *s) {
     return false;
   }
   if (s->accessPin >= 1000000UL) {
+    return false;
+  }
+  if (s->ipFixed != 0 &&
+      !ipv4SetUsable(s->ipAddress, s->ipMask, s->ipGateway)) {
     return false;
   }
 
@@ -556,6 +579,7 @@ bool settingsFromBlob(const void *blob, size_t len, Settings *out) {
       out->language = TXT_ENGLISH;
     }
     repairVersion34(out);
+    repairVersion35(out);
     keepUnused(out);
     if (!settingsValid(out)) {
       settingsDefaults(out);
@@ -645,6 +669,7 @@ bool settingsFromBlob(const void *blob, size_t len, Settings *out) {
     out->language = TXT_ENGLISH;
   }
   repairVersion34(out);
+  repairVersion35(out);
   keepUnused(out);
 
   if (!settingsValid(out)) {
@@ -669,6 +694,14 @@ bool settingsSetWifi(Settings *s, const char *ssid, const char *pass) {
   }
   if (strlen(ssid) >= SETTINGS_SSID_LEN || strlen(pass) >= SETTINGS_PASS_LEN) {
     return false;
+  }
+  /* A fixed address belongs to the network it was set for. */
+  if (strcmp(s->wifiSsid, ssid) != 0) {
+    s->ipFixed = 0;
+    s->ipAddress = 0;
+    s->ipMask = 0;
+    s->ipGateway = 0;
+    s->ipDns = 0;
   }
   memset(s->wifiSsid, 0, SETTINGS_SSID_LEN);
   memset(s->wifiPass, 0, SETTINGS_PASS_LEN);

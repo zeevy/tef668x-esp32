@@ -82,6 +82,7 @@
   X(MENU_FMT_PC_CONNECTED, "%u ceangailte") \
   X(MENU_WEB_ADDRESS, "Seoladh gréasáin") \
   X(MENU_IP_ADDRESS, "Seoladh IP") \
+  X(MENU_FIXED, "Socraithe") \
   X(MENU_WI_FI_NAME, "Líonra Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Ainm hotspot") \
   X(MENU_MAC, "Seoladh MAC") \
@@ -223,6 +224,7 @@
   X(RADIO_FMT_NO_BAND, "%s: gan bhanda") \
   X(COMMON_NOT_LOGGED, "Níor logáladh") \
   X(RADIO_FMT_LOGGED, "%s logáilte") \
+  X(RADIO_BATTERY_LOW, "Cadhnra íseal") \
   X(RADIO_CHECKING_UPDATES, "AG LORG NUASHONRUITHE\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Ag scanadh %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Theip ar nuashonrú") \

@@ -93,6 +93,12 @@ static void both_ends_of_every_range_are_valid_settings(void) {
       if (strcmp(row->key, "dml") == 0) {
         s.dxMemFirst = 1;
       }
+      /* A fixed address needs one to be fixed to. */
+      if (strcmp(row->key, "fip") == 0) {
+        s.ipAddress = 0xC0A80128;
+        s.ipMask = 0xFFFFFF00;
+        s.ipGateway = 0xC0A80101;
+      }
       settingsTableSet(&s, row, ends[e]);
       TEST_ASSERT_EQUAL_INT32_MESSAGE(ends[e], settingsTableGet(&s, row),
                                       row->key);

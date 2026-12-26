@@ -81,6 +81,7 @@
   X(MENU_FMT_PC_CONNECTED, "Conectados: %u") \
   X(MENU_WEB_ADDRESS, "Dirección web") \
   X(MENU_IP_ADDRESS, "Dirección IP") \
+  X(MENU_FIXED, "Fija") \
   X(MENU_WI_FI_NAME, "Red Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Nombre hotspot") \
   X(MENU_MAC, "Dirección MAC") \
@@ -216,6 +217,7 @@
   X(RADIO_FMT_NO_BAND, "%s fuera de banda") \
   X(COMMON_NOT_LOGGED, "Sin registrar") \
   X(RADIO_FMT_LOGGED, "Registrada %s") \
+  X(RADIO_BATTERY_LOW, "Batería baja") \
   X(RADIO_CHECKING_UPDATES, "BUSCANDO ACTUALIZACIONES\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Escaneando %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Fallo al actualizar") \

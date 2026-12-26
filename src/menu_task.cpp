@@ -118,6 +118,7 @@ typedef enum {
   ROW_NETWORK_TIME,
   ROW_WEB_PIN,
   ROW_HOTSPOT,
+  ROW_ADDRESS,
   ROW_WEB_SERVER,
   ROW_PC_LINK,
   ROW_WIFI,
@@ -667,6 +668,10 @@ static const MenuRow kConnectRows[] = {
      false, NULL, "wif"},
     {STR_MENU_HOTSPOT, ROW_HOTSPOT, SRC_STORED, TABLE_RANGE, 1, NOLIST, false,
      false, false, NULL, "hsp"},
+    /* Fixed takes only once an address has been given on the web page. Here
+     * to go back to Auto when a fixed one cannot be reached. */
+    {STR_MENU_IP_ADDRESS, ROW_ADDRESS, SRC_STORED, TABLE_RANGE, 1, NOLIST,
+     false, false, false, NULL, "fip"},
     {STR_MENU_WEB_SERVER, ROW_WEB_SERVER, SRC_STORED, TABLE_RANGE, 1, NOLIST,
      false, false, false, NULL, "web"},
     /* XDR-GTK and FM-DX Webserver on port 7373. Applied on the press, like
@@ -2103,6 +2108,9 @@ static void textOf(const MenuRow *row, int32_t v, char *out, size_t len) {
               : v == WIFI_HOTSPOT_OFF ? STR_COMMON_OFF
                                       : STR_MENU_AUTO);
       return;
+    case ROW_ADDRESS:
+      putText(out, len, v != 0 ? STR_MENU_FIXED : STR_MENU_AUTO);
+      return;
     case ROW_WEB_PIN: {
       char pin[ACCESS_PIN_DIGITS + 1];
       accessPinFormat((uint32_t)v, pin);
@@ -2413,8 +2421,8 @@ static bool actsOnKeep(const MenuRow *row) {
   return row != NULL &&
          (row->source == SRC_BASELINE || row->id == ROW_DISPLAY_ROTATION ||
           row->id == ROW_WEB_PIN || row->id == ROW_HOTSPOT ||
-          row->id == ROW_WEB_SERVER || row->id == ROW_PC_LINK ||
-          row->id == ROW_WIFI || isThemeRow(row));
+          row->id == ROW_ADDRESS || row->id == ROW_WEB_SERVER ||
+          row->id == ROW_PC_LINK || row->id == ROW_WIFI || isThemeRow(row));
 }
 
 /* Whether the Web PIN is being set, where a turn, a press and a digit key go

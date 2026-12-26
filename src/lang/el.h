@@ -83,6 +83,7 @@
   X(MENU_FMT_PC_CONNECTED, "Συνδεδεμένοι: %u") \
   X(MENU_WEB_ADDRESS, "Διεύθυνση web") \
   X(MENU_IP_ADDRESS, "Διεύθυνση IP") \
+  X(MENU_FIXED, "Σταθερή") \
   X(MENU_WI_FI_NAME, "Δίκτυο Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Όνομα hotspot") \
   X(MENU_MAC, "Διεύθυνση MAC") \
@@ -224,6 +225,7 @@
   X(RADIO_FMT_NO_BAND, "%s εκτός μπαντών") \
   X(COMMON_NOT_LOGGED, "Δεν καταγράφηκε") \
   X(RADIO_FMT_LOGGED, "Καταγράφηκε %s") \
+  X(RADIO_BATTERY_LOW, "Χαμηλή μπαταρία") \
   X(RADIO_CHECKING_UPDATES, "ΕΛΕΓΧΟΣ ΕΝΗΜΕΡΩΣΕΩΝ\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Σάρωση %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Αποτυχία ενημέρωσης") \

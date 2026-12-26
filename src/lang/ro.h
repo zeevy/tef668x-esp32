@@ -80,6 +80,7 @@
   X(MENU_FMT_PC_CONNECTED, "Conectați: %u") \
   X(MENU_WEB_ADDRESS, "Adresă web") \
   X(MENU_IP_ADDRESS, "Adresă IP") \
+  X(MENU_FIXED, "Fixă") \
   X(MENU_WI_FI_NAME, "Rețea Wi-Fi") \
   X(MENU_HOTSPOT_NAME, "Nume hotspot") \
   X(MENU_MAC, "Adresă MAC") \
@@ -213,6 +214,7 @@
   X(RADIO_FMT_NO_BAND, "%s nu e în nicio bandă") \
   X(COMMON_NOT_LOGGED, "Nu s-a notat") \
   X(RADIO_FMT_LOGGED, "%s în jurnal") \
+  X(RADIO_BATTERY_LOW, "Baterie descărcată") \
   X(RADIO_CHECKING_UPDATES, "SE CAUTĂ ACTUALIZĂRI\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Scanare %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Actualizare eșuată") \

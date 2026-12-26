@@ -24,6 +24,7 @@ void batteryReset(Battery *b) {
   b->filteredMv = 0;
   b->have = false;
   b->strikes = 0;
+  b->reads = 0;
 }
 
 bool batteryFeed(Battery *b, uint16_t milliVolts, bool ok) {
@@ -48,6 +49,7 @@ bool batteryFeed(Battery *b, uint16_t milliVolts, bool ok) {
   }
 
   b->strikes = 0;
+  b->reads++;
   if (!b->have) {
     b->filteredMv = (int32_t)milliVolts;
     b->have = true;
@@ -68,6 +70,7 @@ bool batteryTake(Battery *b, uint16_t milliVolts) {
   b->filteredMv = (int32_t)milliVolts;
   b->have = true;
   b->strikes = 0;
+  b->reads++;
   return true;
 }
 
@@ -115,5 +118,25 @@ bool batteryFormat(const Battery *b, BatteryShow show, char *out,
     snprintf(out, outLen, txt(STR_COMMON_FMT_VOLTS_TENTHS), tenths / 10,
              tenths % 10);
   }
+  return true;
+}
+
+bool batteryWarnDue(BatteryWarn *w, const Battery *b, uint32_t nowMs) {
+  if (w == NULL || b == NULL || !b->have || b->reads == w->reads) {
+    return false;
+  }
+  w->reads = b->reads;
+  const uint8_t percent = batteryPercent(b);
+  if (percent > BATTERY_LOW_PERCENT) {
+    if (percent > BATTERY_OK_PERCENT) {
+      w->warned = false;
+    }
+    return false;
+  }
+  if (w->warned && (uint32_t)(nowMs - w->warnedMs) < BATTERY_WARN_EVERY_MS) {
+    return false;
+  }
+  w->warned = true;
+  w->warnedMs = nowMs;
   return true;
 }
