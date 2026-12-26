@@ -154,6 +154,7 @@ char rdsDisplayable(uint8_t code) {
  * else is.
  */
 static void clearStation(Rds *rds) {
+  rds->rtStale = false;
   rds->info.hasEcc = false;
   rds->info.ecc = 0;
   rds->eccCandidateSeen = false;

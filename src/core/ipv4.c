@@ -42,8 +42,10 @@ void ipv4Format(uint32_t address, char *out, size_t cap) {
 
 bool ipv4SetUsable(uint32_t address, uint32_t mask, uint32_t gateway) {
   const uint32_t hosts = ~mask;
-  /* Ones then zeros leaves a host part one short of a power of two. */
-  if (mask == 0 || (hosts & (hosts + 1U)) != 0 || hosts < 3) {
+  /* Ones then zeros leaves a host part one short of a power of two. A mask
+   * shorter than eight bits is one the network library reads as something
+   * else. */
+  if ((mask >> 24) != 0xFF || (hosts & (hosts + 1U)) != 0 || hosts < 3) {
     return false;
   }
   const uint32_t first = address >> 24;

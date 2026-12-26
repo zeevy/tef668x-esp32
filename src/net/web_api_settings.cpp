@@ -441,7 +441,7 @@ static void handleApiSettingsPost(void) {
 
   /* After the network, since a new one drops the old address. */
   if (sWeb->server.hasArg("fip")) {
-    pending.ipFixed = sWeb->server.arg("fip") == "1" ? 1 : 0;
+    pending.ipFixed = sWeb->server.arg("fip").toInt() == 1 ? 1 : 0;
   }
   uint32_t *const kIpFields[4] = {&pending.ipAddress, &pending.ipMask,
                                   &pending.ipGateway, &pending.ipDns};

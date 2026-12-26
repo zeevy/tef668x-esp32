@@ -47,6 +47,7 @@ static void only_a_host_with_a_gateway_beside_it_is_usable(void) {
   TEST_ASSERT_TRUE(usable("192.168.1.1", "255.255.255.252", "192.168.1.2"));
   TEST_ASSERT_FALSE(usable("192.168.1.40", "255.0.255.0", "192.168.1.1"));
   TEST_ASSERT_FALSE(usable("192.168.1.40", "0.0.0.0", "192.168.1.1"));
+  TEST_ASSERT_FALSE(usable("10.1.2.3", "254.0.0.0", "10.0.0.1"));
   TEST_ASSERT_FALSE(usable("192.168.1.1", "255.255.255.254", "192.168.1.0"));
   TEST_ASSERT_FALSE(usable("192.168.1.0", "255.255.255.0", "192.168.1.1"));
   TEST_ASSERT_FALSE(usable("192.168.1.255", "255.255.255.0", "192.168.1.1"));

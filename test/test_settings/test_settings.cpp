@@ -539,7 +539,7 @@ static void a_version_1_blob_gets_the_defaults_for_what_it_never_had(void) {
  * battery check and the language in what it first wrote as padding. */
 #define V32_SIZE 280
 
-/* What the struct is today: version 33's menu timeout at 280, and three
+/* Version 33 writes 284: menu timeout at 280, and three
  * bytes of padding. */
 #define V33_SIZE 284
 #define V35_SIZE 300

@@ -80,7 +80,8 @@ void cueTaskPoll(void) {
 }
 
 void cueTaskBatteryLow(void) {
-  if (sMode != CUES_OFF) {
+  /* Nothing is posted during a sweep, which a waiting command would cut. */
+  if (sMode != CUES_OFF && !radioSweepBusy()) {
     static Cue cue;
     cueTone(&cue, 400, 300);
     (void)radioPlayCue(&cue);

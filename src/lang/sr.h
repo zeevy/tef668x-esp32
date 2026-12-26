@@ -81,7 +81,7 @@
   X(MENU_FMT_PC_CONNECTED, "Povezano: %u") \
   X(MENU_WEB_ADDRESS, "Web adresa") \
   X(MENU_IP_ADDRESS, "IP adresa") \
-  X(MENU_FIXED, "Фиксна") \
+  X(MENU_FIXED, "Fiksna") \
   X(MENU_WI_FI_NAME, "Wi-Fi mreža") \
   X(MENU_HOTSPOT_NAME, "Ime hotspota") \
   X(MENU_MAC, "MAC adresa") \
@@ -222,7 +222,7 @@
   X(RADIO_FMT_NO_BAND, "%s van opsega") \
   X(COMMON_NOT_LOGGED, "Nije upisano") \
   X(RADIO_FMT_LOGGED, "Upisano %s") \
-  X(RADIO_BATTERY_LOW, "Слаба батерија") \
+  X(RADIO_BATTERY_LOW, "Slaba baterija") \
   X(RADIO_CHECKING_UPDATES, "PROVERA AŽURIRANJA\xE2\x80\xA6") \
   X(RADIO_FMT_SCANNING, "Skeniranje %s %u/%u") \
   X(RADIO_UPDATE_FAILED, "Greška ažuriranja") \
