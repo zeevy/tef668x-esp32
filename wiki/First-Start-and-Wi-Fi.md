@@ -26,18 +26,7 @@ A failed check does not stop the start. The radio carries on, so it can still be
 
 With no Wi-Fi stored, the radio starts its own hotspot, so you can give it your network's details.
 
-```mermaid
-flowchart TD
-    A([Power on]) --> B{Wi-Fi details stored?}
-    B -- no --> H["Start the hotspot<br/>tef668x-setup-XXXX"]
-    B -- yes --> J["Try to join,<br/>for up to 20 s"]
-    J -- joined --> O(["On your network<br/>http://tef668x.local:8080"])
-    J -- failed --> H
-    H --> F["Join the hotspot and open<br/>http://192.168.4.1:8080"]
-    F --> S["Enter the network name and<br/>passphrase, then Save and join"]
-    S --> J
-    H -- "every 5 minutes,<br/>when details are stored" --> J
-```
+![From power on: join the stored network, or use the hotspot to give the radio your Wi-Fi](images/first-start.svg)
 
 For the first 30 seconds the radio screen is up with the hotspot on, the line under the frequency scrolls the hotspot's name and the address, such as `Wi-Fi: tef668x-setup-A1B2   Open 192.168.4.1:8080`. After that the same two are in the menu under **Connectivity**, **Network Info**.
 
@@ -59,6 +48,7 @@ Some phones and networks do not find names that end in `.local`. Use the radio's
 |---|---|
 | Connection Status | `Connected`, `Connecting`, `Hotspot` or `Off` |
 | Web Address | The name and port to type in a browser, `tef668x.local:8080`. `-` while the radio has no address yet, as when it is still joining |
+| PC Link | `Off`, the address to type in XDR-GTK, or how many PCs are connected |
 | IP Address | The address your router gave the radio, for example `192.168.1.40`. Open `http://192.168.1.40:8080`. `-` while there is no address yet |
 | Wi-Fi Network | The network it is on. On the hotspot this row is **Hotspot Name** |
 | Wi-Fi Signal | How strong your Wi-Fi is at the radio |

@@ -22,22 +22,7 @@ All three are in the menu at **Connectivity**. Each acts when you press to save 
 
 Change it in the menu at **Connectivity > Hotspot**, on the **Hotspot** row of the web page's [Network](Web-Page.md#network) screen, or with `hsp` in [POST /api/settings](HTTP-API.md#post-apisettings).
 
-```mermaid
-flowchart TD
-    A([Start, or the setting changed]) --> W{Wi-Fi on?}
-    W -- no --> N([No network, no hotspot])
-    W -- yes --> H{Hotspot setting}
-    H -- On --> AP(["Serve the hotspot<br/>your network is not tried"])
-    H -- "Auto or Off" --> S{Network stored?}
-    S -- no --> AO{Hotspot}
-    AO -- Auto --> AP2(["Serve the hotspot"])
-    AO -- Off --> N2([No network])
-    S -- yes --> J["Try to join, up to 20 s"]
-    J -- joined --> ON(["On your network"])
-    J -- failed --> F{Hotspot}
-    F -- Auto --> AP3(["Serve the hotspot,<br/>try again every 5 minutes"])
-    F -- Off --> J
-```
+![When the radio joins your network and when it serves its own hotspot](images/hotspot.svg)
 
 On Auto, while the hotspot is up because your network could not be joined, the radio tries your network again every 5 minutes. It does not try while a phone or computer is on the hotspot, since that person is probably typing the details in.
 
@@ -84,4 +69,4 @@ The radio works as a radio with Wi-Fi off. Turning Wi-Fi off also lets it read t
 
 ## Network Info
 
-**Connectivity > Network Info** shows the connection: Connection Status, Web Address, IP Address, Wi-Fi Network (Hotspot Name while serving the hotspot), Wi-Fi Signal and MAC Address. See [First Start and Wi-Fi](First-Start-and-Wi-Fi.md#if-tef668xlocal-does-not-open).
+**Connectivity > Network Info** shows the connection: Connection Status, Web Address, PC Link, IP Address, Wi-Fi Network (Hotspot Name while serving the hotspot), Wi-Fi Signal and MAC Address. See [First Start and Wi-Fi](First-Start-and-Wi-Fi.md#if-tef668xlocal-does-not-open).

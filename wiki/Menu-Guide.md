@@ -44,7 +44,7 @@ A short note shows when something could not be done: in a list, on the row in pl
 
 Each row does one thing and closes the menu. When it cannot, for example DX Mode on AM or a station that is a preset already, the menu stays open and shows a note.
 
-A row is left out when the radio has its key: **Bandwidth** on a radio with the BW key, and **DX Mode** on a radio with the keypad, which has the DX key. On an ATS-125 with the keypad, Go To has six rows.
+A row is left out when the radio has its key: **Bandwidth** on a radio with the BW key, and **DX Mode** on a radio with the keypad, which has the DX key. On an ATS-125 with the keypad, Go To has seven rows.
 
 | Row | What it does |
 |---|---|
@@ -88,6 +88,7 @@ See [Sound and Bandwidth](Sound-and-Bandwidth.md).
 
 | Row | Values | New radio | What it does |
 |---|---|---|---|
+| PI Squelch | Off, On | Off | In MEM mode, a preset stays silent until its own station is heard. See [PI squelch](Presets-and-Station-Scan.md#pi-squelch) |
 | Band Plan | Full, Japan, Wide, 87-108 MHz, Worldwide | Worldwide | The FM range. See [Tuning](Tuning.md#bands). **After restart** |
 | Tuning Step | 50, 100, 200 kHz | 100 kHz | The FM step. It can be changed only while the radio is on FM |
 | Seek Sensitivity | 1 to 6 | 4 | How weak a station seek and the station scan stop on. Higher stops on weaker stations |
@@ -99,7 +100,6 @@ See [Sound and Bandwidth](Sound-and-Bandwidth.md).
 | Noise Blanker | Off, 50 to 150 % in steps of 5 | Off | Blanks short bursts of noise |
 | iMS | Off, On | Off | Multipath suppression |
 | Equalizer | Off, On | Off | The channel equaliser |
-| PI Squelch | Off, On | Off | In MEM mode, a preset stays silent until its own station is heard. See [PI squelch](Presets-and-Station-Scan.md#pi-squelch) |
 | RDS > RDS Decoder | Off, On | On | Reads RDS |
 | RDS > RDS Region | Europe, North America | Europe | North America uses RBDS programme types and call letters. See [RDS](RDS.md#settings) |
 

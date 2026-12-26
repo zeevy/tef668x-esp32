@@ -17,6 +17,8 @@ When the tuning knob tunes, turning it fast moves it further: two, four or six s
 
 ## On the radio screen
 
+![What each key opens from the radio screen](images/keys.svg)
+
 | Control | Tap or turn | Hold |
 |---|---|---|
 | Tuning knob, turn | Tunes, by the tuning mode: **MAN** steps by the step size, **AUTO** seeks the next station, **MEM** goes to the next preset, **MTR** (shortwave only) seeks the next station inside the broadcast metre bands | |

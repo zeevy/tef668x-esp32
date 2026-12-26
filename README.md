@@ -6,7 +6,9 @@ The first supported radio is the **ATS-125**, a portable FM and AM receiver with
 
 ![The radio screen, the RDS station page and the DX band scope](assets/hero.png)
 
-> **Status:** it works as a full radio today. FM and AM, seek, squelch, RDS, 99 presets, band scan, logbook, DX mode, network clock, a three level menu, a browser page, an HTTP control API, a PC Link for XDR-GTK and FM-DX Webserver, and over the air updates with rollback. Touch works on the radio screen, the frequency keypad, the bandwidth page, the RDS screen, DX mode and in the menu, apart from the update offer. Still to come: touch on the other screens, other screen layouts, live telemetry and a spectrum view.
+> **Status:** it works as a full radio today. FM and AM, seek, squelch, RDS, 99 presets, band scan, logbook, DX mode, network clock, a three level menu, a browser page, an HTTP control API, a PC Link for XDR-GTK and FM-DX Webserver, and over the air updates with rollback. Touch works on the radio screen, the frequency keypad, the bandwidth page, the RDS screen, DX mode and in the menu, apart from the update offer. Still to come: touch on a few screens, other screen layouts and live telemetry.
+
+Full guides are in the [wiki](https://github.com/zeevy/tef668x-esp32/wiki). Before the first install, [back up the stock firmware](wiki/Back-Up-the-Stock-Firmware.md).
 
 It takes its hardware knowledge and many ideas from [PE5PVB/TEF6686_ESP32](https://github.com/PE5PVB/TEF6686_ESP32), and shares no code with it, apart from the tuner's patch data listed under [Licence](#licence).
 
@@ -18,6 +20,8 @@ It takes its hardware knowledge and many ideas from [PE5PVB/TEF6686_ESP32](https
 - Weak signal blends, both noise blankers, forced mono and de-emphasis.
 - Seek that stops on a station and not on noise, with thresholds measured off a real radio.
 - Squelch: Off, Auto, or Manual with the volume knob setting the level.
+- PI squelch: in MEM mode a preset is silent until its own station is heard.
+- Station names on LW, MW and SW from an EiBi schedule file.
 - Volume AGC that levels one station against the next.
 - Each band remembers its own frequency, width and step, across a power cycle.
 
@@ -48,6 +52,7 @@ It takes its hardware knowledge and many ideas from [PE5PVB/TEF6686_ESP32](https
 - Every text colour meets a 4.5:1 contrast against its background, checked by a test.
 - A boot screen that shows each start up check as it passes.
 - A recovery screen: hold the knob down at power on.
+- Audio cues in tones or Morse, for use without looking.
 - The screen's texts in English, Chinese (simplified), German, Russian, Dutch, French, Spanish, Italian, Portuguese, Polish, Czech, Croatian, Serbian in Latin letters, Romanian, Hungarian, Danish, Norwegian, Swedish, Finnish, Irish, Greek, Bulgarian or Ukrainian, picked in the menu at Display > Language. The web page and the API stay English.
 
 **Network**
@@ -136,7 +141,7 @@ The radio saves its state, shows the progress on the screen and restarts. If the
 | BW | Next filter width | The bandwidth page |
 | MODE | Next tuning mode: manual, auto seek, presets, and meter band seek on shortwave | The menu |
 | Keypad | Type a frequency, then ENTER | |
-| DX | DX mode, on FM | |
+| DX | DX mode on FM and OIRT. Band scope on LW, MW and SW | |
 | Volume knob | Volume. In Manual squelch, the squelch level | |
 
 The menu has twelve groups. Every row writes through the same call the HTTP API uses, so the panel and the web page always agree. With no input for 60 seconds, or the time set in Controls > Menu Timeout, the menu and the bandwidth page go back to the radio screen.
@@ -177,24 +182,7 @@ The rule is simple: anything the screen can do, the API can do. Every reply says
 
 Five layers. The rule that holds it together: **the core does not know a screen exists.** An arrow points at what a layer uses.
 
-```mermaid
-flowchart TD
-    GLUE["<b>*_task.cpp</b><br/>radio, screen, menu, input, settings,<br/>band scan, sleep, DX: join the layers"]
-    UI["<b>ui/</b><br/>LVGL screens and panels"]
-    NET["<b>net/</b><br/>Wi-Fi, web server and API, updates, NTP"]
-    CORE["<b>core/</b><br/>radio state, RDS decoder, band plan, presets,<br/>settings, menu, seek, squelch, AGC<br/><i>plain C, no hardware, runs on a PC</i>"]
-    DRV["<b>drivers/</b><br/>tef668x, display, encoder, keypad,<br/>battery, NVS and LittleFS"]
-    BOARD["<b>board/</b><br/>pin map and feature flags, one header per board"]
-
-    GLUE --> UI
-    GLUE --> NET
-    GLUE --> DRV
-    GLUE --> CORE
-    UI --> CORE
-    NET --> CORE
-    DRV --> CORE
-    DRV --> BOARD
-```
+![Five layers: the task files join ui, net and drivers to a core that knows no hardware](assets/diagrams/layers.svg)
 
 `core/` uses only the C library, so all of it builds and is tested on a computer with no radio attached. The screen state builders that turn a radio snapshot into what each screen shows touch no driver either, so they are tested the same way.
 
@@ -202,57 +190,19 @@ flowchart TD
 
 Two FreeRTOS tasks, one per core. The radio task on core 0 owns the tuner and reads RDS every 43 ms. The loop on core 1 runs the screen, the inputs and the web server. They talk through a queue each way and a state snapshot behind a lock, and nothing else that can change is shared without a lock or an atomic.
 
-```mermaid
-flowchart LR
-    subgraph c0["Core 0: radio task"]
-        T["TEF668x over I2C<br/>RDS groups every 43 ms<br/>signal and modulation<br/>seek, squelch, volume AGC"]
-    end
-    subgraph c1["Core 1: loop"]
-        IN["knob, buttons,<br/>keypad, volume"]
-        L["LVGL screens<br/>and menu"]
-        W["web page, API<br/>and updates"]
-    end
-
-    T -- "state snapshot" --> L
-    T -- "state snapshot" --> W
-    IN -- "commands" --> T
-    L -- "commands" --> T
-    W -- "commands" --> T
-```
+![The radio task on core 0 and the loop on core 1, with commands one way and state the other](assets/diagrams/tasks.svg)
 
 So a slow web request cannot make the radio drop RDS groups, and opening the menu does not stop the web server. The menu rows and the API go through the same calls, so the panel and the browser can never disagree.
 
 ### Start up
 
-```mermaid
-flowchart TD
-    A([Power on]) --> B{Knob held down?}
-    B -- yes --> R["Recovery screen<br/>safe display settings, knob only"]
-    B -- no --> C["Boot screen checks<br/>settings, tuner, radio,<br/>channels, keypad, battery"]
-    C -- "a check failed" --> F["Mark that tile failed<br/>and carry on"]
-    F --> D
-    C -- "all passed" --> D{Stored Wi-Fi works?}
-    D -- yes --> E["Join the network<br/>tef668x.local:8080"]
-    D -- no --> G["Start the hotspot<br/>tef668x-setup-XXXX"]
-    E --> H([Radio])
-    G --> H
-    R --> H
-```
+![Power on: the recovery screen or the boot checks, then your Wi-Fi or the hotspot, then the radio](assets/diagrams/start-up.svg)
 
 A failed check names what failed instead of hanging, and wrong Wi-Fi details start a hotspot rather than needing a cable.
 
 ### Updates and rollback
 
-```mermaid
-flowchart TD
-    U([Image sent to /update]) --> S["Save the state<br/>park the radio task"]
-    S --> W["Write to the other slot<br/>progress on the screen"]
-    W -- "write failed" --> X["Update Failed<br/>old image kept"]
-    W -- "written" --> B["Restart into the new image<br/>on trial"]
-    B --> J{Joined the network and<br/>held it for 10 s,<br/>within 7 minutes?}
-    J -- yes --> G([Marked good])
-    J -- no --> RB([Restart, the bootloader<br/>puts the old image back])
-```
+![An update is written to the other slot, tried, and kept only if the radio holds the network](assets/diagrams/update.svg)
 
 Every text the screen shows is one line in `src/lang/en.h`. Each other language is a file `src/lang/<code>.h` with the same names, leaving out what reads the same as English.
 
@@ -297,6 +247,7 @@ Some parts come from others, each with its own licence. [THIRD_PARTY_LICENSES.md
 |---|---|---|
 | [LVGL](https://lvgl.io) 9.5.0 | Downloaded at build time | MIT |
 | [Roboto Condensed](https://fonts.google.com/specimen/Roboto+Condensed) | Converted to bitmaps in `src/ui/fonts/` | SIL Open Font License 1.1 |
+| [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) | Converted to bitmaps in `src/ui/fonts/` | SIL Open Font License 1.1 |
 | [Material Symbols](https://fonts.google.com/icons) | Converted to bitmaps in `src/ui/fonts/font_icons.c` | Apache 2.0 |
 | [Preact](https://preactjs.com) 11.0.1 | Built into the web page, `src/net/web_page.h` | MIT |
 | [Preact Signals](https://github.com/preactjs/signals) 2.11.3 | Built into the web page, `src/net/web_page.h` | MIT |

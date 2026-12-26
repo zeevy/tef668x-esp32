@@ -94,16 +94,7 @@ Keep the radio powered until it restarts. If the write fails, the screen shows *
 
 The radio has two firmware slots. A new firmware is written to the slot that is not running, and starts on trial. It must be on the network its settings ask for, and stay there for 10 seconds, within 7 minutes of starting. That proves the next update can still reach it. Then it is marked good. If it does not manage that, or if it crashes before, the radio restarts and goes back to the old firmware by itself.
 
-```mermaid
-flowchart TD
-    U([Firmware sent to the radio]) --> S["Save the settings<br/>turn the sound down"]
-    S --> W["Write to the other slot<br/>progress on the screen"]
-    W -- "write failed" --> X(["Update Failed<br/>old firmware kept"])
-    W -- "written" --> B["Restart into the new firmware,<br/>on trial"]
-    B --> J{"On the wanted network<br/>for 10 s, within 7 minutes?"}
-    J -- yes --> G(["Marked good"])
-    J -- no --> RB(["Restart, and the old<br/>firmware comes back"])
-```
+![New firmware is tried, and the old one comes back if the radio does not hold the network](images/rollback.svg)
 
 The wanted network depends on the Connectivity settings:
 

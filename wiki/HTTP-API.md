@@ -8,7 +8,7 @@ The radio answers at `http://tef668x.local:8080`, or at its address on your netw
 R=http://tef668x.local:8080
 ```
 
-Every sample answer on this page was taken from a radio running the firmware this wiki describes. The network name and address in them are placeholders.
+Every sample answer on this page was taken from a radio running the firmware this wiki describes. The network name and address in them are placeholders. Version numbers in them may be older than yours.
 
 ## Signing in
 
@@ -60,7 +60,7 @@ Most answers are one line of plain text, ending in a newline. The status code sa
 | 400 | Refused, and the line says why, for example `That is not a band. Use one of LW MW SW OIRT FM.` |
 | 403 | Not signed in: `Enter the access PIN first.` |
 | 404 | Under `/api/`, no such route or the wrong method: `Nothing on the API answers this. Check the path, and whether it takes GET or POST.` Also an empty preset or a catch no longer in the list. Any other unknown path, such as `/radio` from an older firmware, is sent to `/`, the web page |
-| 409 | Not now. For a key or a touch: `The last key sent has not been handled yet. Send again.` For a key or a touch also while the keys are locked. For a touch also when Touch is Off, the screen is dark or held by another screen, the calibration screen is open, or a finger could not make that gesture there |
+| 409 | Not now. The line says why. For example, a key or touch is still waiting, the keys are locked, the station is already a preset or logged, or a new firmware is on trial |
 | 413 | A form or text body over 16384 bytes. A firmware upload and a schedule upload are not limited by this |
 | 429 | Too many wrong PINs |
 | 500 | It could not be stored |
