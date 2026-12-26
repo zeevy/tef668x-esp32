@@ -267,6 +267,8 @@ typedef enum {
    * tuner belongs to that task. Applying it here changes nothing.
    */
   RADIO_BEEP,
+  /* Play the cue handed to the radio task. Nothing to apply, like a beep. */
+  RADIO_CUE,
   RADIO_SET_MPH_SUPPRESSION, /* Multipath suppression on or off. */
   RADIO_SET_EQUALIZER,       /* Channel equalizer on or off. */
   RADIO_SET_MONO,            /* Force mono, or allow stereo. */

@@ -115,6 +115,10 @@
   X(MENU_KEY_BEEPS, "Key Beeps", "Menu row name, Controls group") \
   X(MENU_BAND_EDGE_BEEP, "Band Edge Beep", "Menu row name, Controls group") \
   X(MENU_START_CHIME, "Startup Chime", "Menu row name, Controls group") \
+  X(MENU_AUDIO_CUES, "Audio Cues", "Menu row name, Controls group") \
+  X(MENU_TONES, "Tones", "Audio Cues value: ticks and tones") \
+  X(MENU_MORSE, "Morse", "Audio Cues value: tones and Morse code") \
+  X(MENU_PI_SQUELCH, "PI Squelch", "Menu row name, FM setup group") \
   X(MENU_KEYPAD_TIMEOUT, "Keypad Timeout", "Menu row name, Controls group: seconds a part typed number waits for the next key") \
   X(MENU_MENU_TIMEOUT, "Menu Timeout", "Menu row name, Controls group: seconds the menu or the bandwidth page stays up with no input") \
   X(MENU_TOUCH, "Touch", "Menu row name, Controls group: Off stops the radio reading the touch screen") \

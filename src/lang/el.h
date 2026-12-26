@@ -67,6 +67,10 @@
   X(MENU_KEY_BEEPS, "Ήχος πλήκτρων") \
   X(MENU_BAND_EDGE_BEEP, "Ήχος ορίου μπάντας") \
   X(MENU_START_CHIME, "Ήχος εκκίνησης") \
+  X(MENU_AUDIO_CUES, "Ηχητικά σήματα") \
+  X(MENU_TONES, "Τόνοι") \
+  X(MENU_MORSE, "Μορς") \
+  X(MENU_PI_SQUELCH, "PI squelch") \
   X(MENU_KEYPAD_TIMEOUT, "Αναμονή πλήκτρων") \
   X(MENU_TOUCH, "Αφή") \
   X(MENU_CALIBRATE_TOUCH, "Βαθμονόμηση αφής") \

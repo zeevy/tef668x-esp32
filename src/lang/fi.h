@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Näppäinäänet") \
   X(MENU_BAND_EDGE_BEEP, "Alueen reunaääni") \
   X(MENU_START_CHIME, "Käynnistysääni") \
+  X(MENU_AUDIO_CUES, "Äänimerkit") \
+  X(MENU_TONES, "Äänet") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "PI-kohinasalpa") \
   X(MENU_KEYPAD_TIMEOUT, "Syötön aikaraja") \
   X(MENU_TOUCH, "Kosketus") \
   X(MENU_CALIBRATE_TOUCH, "Kalibroi kosketus") \

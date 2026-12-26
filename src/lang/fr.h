@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Bips touches") \
   X(MENU_BAND_EDGE_BEEP, "Bip fin de bande") \
   X(MENU_START_CHIME, "Son démarrage") \
+  X(MENU_AUDIO_CUES, "Signaux sonores") \
+  X(MENU_TONES, "Tonalités") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Squelch PI") \
   X(MENU_KEYPAD_TIMEOUT, "Délai clavier") \
   X(MENU_TOUCH, "Tactile") \
   X(MENU_CALIBRATE_TOUCH, "Calibrer tactile") \

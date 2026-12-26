@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Bípeanna") \
   X(MENU_BAND_EDGE_BEEP, "Bíp imeall banda") \
   X(MENU_START_CHIME, "Fuaim tosaithe") \
+  X(MENU_AUDIO_CUES, "Comharthaí fuaime") \
+  X(MENU_TONES, "Toin") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Squelch PI") \
   X(MENU_KEYPAD_TIMEOUT, "Feitheamh eochrach") \
   X(MENU_TOUCH, "Tadhall") \
   X(MENU_CALIBRATE_TOUCH, "Calabraigh tadhall") \

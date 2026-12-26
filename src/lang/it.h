@@ -63,6 +63,10 @@
   X(MENU_KEY_BEEPS, "Beep tasti") \
   X(MENU_BAND_EDGE_BEEP, "Beep fine banda") \
   X(MENU_START_CHIME, "Suono avvio") \
+  X(MENU_AUDIO_CUES, "Segnali acustici") \
+  X(MENU_TONES, "Toni") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Squelch PI") \
   X(MENU_KEYPAD_TIMEOUT, "Timeout tastiera") \
   X(MENU_CALIBRATE_TOUCH, "Calibra touch") \
   X(MENU_CLOCK_FROM_NETWORK, "Ora da rete") \

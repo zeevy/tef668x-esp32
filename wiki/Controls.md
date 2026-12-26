@@ -164,3 +164,19 @@ Only a press of the tuning knob wakes the radio from sleep. The radio then start
 ## On the recovery screen
 
 Only the tuning knob works: turn it to move between rows, and press it to choose. Every row but Calibrate Touch, Language and Exit & Start Radio asks for a second press.
+
+## Audio cues
+
+For using the radio without looking at it. Set **Controls > Audio Cues** to `Tones` or `Morse`.
+
+| What happens | What you hear |
+|---|---|
+| Menu opened, or a group entered | A low tone, then a high one |
+| Menu closed, or one step back | A high tone, then a low one |
+| Cursor moved | A tick, higher further down the list |
+| Value changed | A high tick for up, a low one for down |
+| Band or tuning mode changed | A tick, higher further along the list |
+| A digit keyed | A tick, higher for a higher digit. In `Morse`, the digit itself |
+| The dial rests for 0.8 seconds, in `Morse` only | The frequency in Morse, without the point: `1064` for 106.4 MHz, `1566` for 1566 kHz. In MEM mode the preset number comes first |
+
+The Morse is at 20 words a minute. Moving the dial stops the Morse at once, and the new frequency is sent after the dial rests again. The tones also sound while a squelch holds the station back. A muted radio stays silent. The station is silent while the Morse plays. Nothing is sent while the radio seeks or scans or is in DX mode; after a seek or a scan the frequency you end on is sent.

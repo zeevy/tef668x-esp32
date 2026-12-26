@@ -184,7 +184,7 @@ The `tun` object:
 | `snr` | Signal to noise in dB, worked out by the firmware. Left out, with the other readings, while the tuner has given none |
 | `st`, `plt` | Stereo heard, and the stereo pilot |
 | `qst` | The quality status word as the chip sent it. It carries the time stamp that says whether the readings have settled |
-| `sql`, `sqo`, `sqa` | The squelch mode (`Off`, `Auto` or `Manual`), whether the squelch is open, and the Manual threshold in tenths of a dBµV. `sqa` is there only in Manual, once the volume knob has set it since the radio started |
+| `sql`, `sqo`, `sqa` | The squelch mode (`Off`, `Auto` or `Manual`), whether the squelch is open (false also while PI Squelch holds a preset back), and the Manual threshold in tenths of a dBµV. `sqa` is there only in Manual, once the volume knob has set it since the radio started |
 | `hmu` | The mute the tuner was told. `mut` is the mute that was asked for |
 | `per` | What the tuner last refused, in words. There only when it refused something |
 | `skg`, `skf` | A seek is running, and the last seek found a station |
@@ -257,7 +257,7 @@ curl -s -b jar $R/api/settings
 ```
 
 ```json
-{"sid":"MyNetwork","pss":true,"dpn":true,"ldd":true,"sql":"Off","sbd":4,"sfq":106400,"svl":-20,"ims":1,"eq":1,"mno":0,"cut":0,"bld":0,"hbl":0,"fnb":0,"anb":100,"ahc":47,"lhc":52,"asm":28,"lsm":34,"dem":50,"abw":4,"tzo":"+05:30","rgn":3,"spc":0,"enc":0,"edr":0,"fsn":4,"asn":4,"smu":120,"bpk":3,"bpe":1,"bps":1,"sqf":12,"blt":90,"bdm":10,"bds":90,"rds":1,"ntp":1,"bat":1,"agt":70,"agb":0,"thm":10,"thn":0,"rot":0,"dst":0,"dsc":0,"dmf":50,"dml":99,"dlp":0,"dmu":0,"dal":1,"ddw":25,"dbw":114,"rrg":0,"drt":1,"dwt":1,"hsp":0,"web":1,"wif":1,"slp":0,"upc":1,"tof":0,"kpt":15,"mto":60,"plg":0,"pcl":0,"cst":["#141415","#09121a","#1b2a36","#d3d9de","#b78624","#0d567d","#e51f33","#270602","#ebe5e5"]}
+{"sid":"MyNetwork","pss":true,"dpn":true,"ldd":true,"sql":"Off","sbd":4,"sfq":106400,"svl":-20,"ims":1,"eq":1,"mno":0,"cut":0,"bld":0,"hbl":0,"fnb":0,"anb":100,"ahc":47,"lhc":52,"asm":28,"lsm":34,"dem":50,"abw":4,"tzo":"+05:30","rgn":3,"spc":0,"enc":0,"edr":0,"fsn":4,"asn":4,"smu":120,"bpk":3,"bpe":1,"bps":1,"psq":0,"cue":0,"sqf":12,"blt":90,"bdm":10,"bds":90,"rds":1,"ntp":1,"bat":1,"agt":70,"agb":0,"thm":10,"thn":0,"rot":0,"dst":0,"dsc":0,"dmf":50,"dml":99,"dlp":0,"dmu":0,"dal":1,"ddw":25,"dbw":114,"rrg":0,"drt":1,"dwt":1,"hsp":0,"web":1,"wif":1,"slp":0,"upc":1,"tof":0,"kpt":15,"mto":60,"plg":0,"pcl":0,"cst":["#141415","#09121a","#1b2a36","#d3d9de","#b78624","#0d567d","#e51f33","#270602","#ebe5e5"]}
 ```
 
 Most keys are the same as for [POST /api/settings](#post-apisettings) below. `sid` is the network name and `pss` says whether a passphrase is stored; the passphrase itself is never sent. `tzo` is the UTC offset and `cst` the custom theme's colours. The rest (`sql`, `sbd`, `sfq`, `svl`, `ims` and the other reception keys, `abw`) are the stored radio settings, which are changed with the tuning and sound routes and kept with `/api/save`.
@@ -543,6 +543,7 @@ A setting read at start up answers `Read at start up, so reboot for that to take
 | `agt`, `agb` | 0 or 30 to 80; 0 to 8 | Volume AGC target in per cent (0 for off), and boost in dB |
 | `smu` | 0 to 500 | Mute ramp in ms |
 | `bpk`, `bpe`, `bps` | 0 to 3; 0, 1; 0, 1 | Key beeps, band edge beep, start chime (after a restart) |
+| `psq`, `cue` | 0, 1; 0 to 2 | PI squelch; audio cues: off, tones, Morse |
 | `blt`, `bdm`, `bds` | 5 to 100; 0 to 100; 0 to 240 | Brightness, dim level, seconds before dimming (0 never) |
 | `thm`, `thn` | 0 to 15 | Day and night theme: 0 Nightwatch, 1 Daylight, 2 Red Night, 3 Phosphor, 4 Clear, 5 Custom, 6 Slate, 7 Paper, 8 LCD, 9 Ember, 10 Clear Day, 11 High Contrast, 12 Mono, 13 Hi-Fi, 14 Violet, 15 Blossom |
 | `tc0` to `tc8` | `#rrggbb` | The custom theme's colours |

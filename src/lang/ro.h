@@ -64,6 +64,10 @@
   X(MENU_KEY_BEEPS, "Bipuri taste") \
   X(MENU_BAND_EDGE_BEEP, "Bip capăt bandă") \
   X(MENU_START_CHIME, "Sunet pornire") \
+  X(MENU_AUDIO_CUES, "Semnale sonore") \
+  X(MENU_TONES, "Tonuri") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Squelch PI") \
   X(MENU_KEYPAD_TIMEOUT, "Expirare tastatură") \
   X(MENU_TOUCH, "Tactil") \
   X(MENU_CALIBRATE_TOUCH, "Calibrare tactil") \

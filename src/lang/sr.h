@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Zvuk tastera") \
   X(MENU_BAND_EDGE_BEEP, "Zvuk kraja opsega") \
   X(MENU_START_CHIME, "Zvuk pri startu") \
+  X(MENU_AUDIO_CUES, "Звучни сигнали") \
+  X(MENU_TONES, "Тонови") \
+  X(MENU_MORSE, "Морзе") \
+  X(MENU_PI_SQUELCH, "PI сквелч") \
   X(MENU_KEYPAD_TIMEOUT, "Vreme za unos") \
   X(MENU_TOUCH, "Dodir") \
   X(MENU_CALIBRATE_TOUCH, "Kalibracija dodira") \

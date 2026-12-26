@@ -14,6 +14,7 @@
 #include "band_plan.h"
 #include "battery.h"
 #include "clock.h"
+#include "cue_watch.h"
 #include "dx.h"
 #include "dx_scan.h"
 #include "input.h"
@@ -73,7 +74,8 @@ static const uint16_t kSizeOfVersion[SETTINGS_VERSION + 1] = {
     [30] = 272,
     [31] = 276,
     [32] = 280,
-    [33] = (uint16_t)sizeof(Settings)};
+    [33] = 284,
+    [34] = (uint16_t)sizeof(Settings)};
 
 /*
  * Where the fields of each version end, which is not the same as its size.
@@ -129,7 +131,18 @@ static const size_t kFieldEndOfVersion[SETTINGS_VERSION + 1] = {
     [30] = offsetof(Settings, autoOffMinutes),
     [31] = offsetof(Settings, keypadTimeoutS),
     [32] = offsetof(Settings, menuTimeoutS),
-    [33] = sizeof(Settings)};
+    [33] = offsetof(Settings, piSquelch), /* padding */
+    [34] = sizeof(Settings)};
+
+/* The same for version 34's two, which live in version 33's padding. */
+static void repairVersion34(Settings *out) {
+  if (out->piSquelch > 1) {
+    out->piSquelch = 0;
+  }
+  if (out->audioCues >= CUES_MODE_COUNT) {
+    out->audioCues = CUES_OFF;
+  }
+}
 
 static bool startLevelOk(uint8_t level) {
   return level == 0 || (level >= 20 && level <= 60);
@@ -296,6 +309,10 @@ void settingsDefaults(Settings *s) {
   s->language = TXT_ENGLISH;
   /* Version 33. */
   s->menuTimeoutS = SETTINGS_MENU_TIMEOUT_DEFAULT_S;
+  /* Version 34. Off, so no preset goes silent and nothing new sounds because
+   * the radio was updated. */
+  s->piSquelch = 0;
+  s->audioCues = 0;
   /*
    * The custom slot's own starting colours, so picking it before ever
    * touching a colour wheel still shows a considered theme rather than a
@@ -538,6 +555,7 @@ bool settingsFromBlob(const void *blob, size_t len, Settings *out) {
     if (out->language >= TXT_LANGUAGE_COUNT) {
       out->language = TXT_ENGLISH;
     }
+    repairVersion34(out);
     keepUnused(out);
     if (!settingsValid(out)) {
       settingsDefaults(out);
@@ -626,6 +644,7 @@ bool settingsFromBlob(const void *blob, size_t len, Settings *out) {
   if (out->language >= TXT_LANGUAGE_COUNT) {
     out->language = TXT_ENGLISH;
   }
+  repairVersion34(out);
   keepUnused(out);
 
   if (!settingsValid(out)) {

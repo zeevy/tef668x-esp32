@@ -2047,6 +2047,37 @@ static void the_touch_switch_in_version_31_padding_reads_as_on(void) {
   TEST_ASSERT_EQUAL_UINT8(1, out.updateCheck);
 }
 
+static void pi_squelch_and_audio_cues_start_off_and_stray_bytes_read_as_off(
+    void) {
+  Settings source;
+  settingsDefaults(&source);
+  TEST_ASSERT_EQUAL_UINT8(0, source.piSquelch);
+  TEST_ASSERT_EQUAL_UINT8(0, source.audioCues);
+  source.piSquelch = 1;
+  source.audioCues = 2;
+  Settings out;
+  TEST_ASSERT_TRUE(
+      settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
+  TEST_ASSERT_EQUAL_UINT8(1, out.piSquelch);
+  TEST_ASSERT_EQUAL_UINT8(2, out.audioCues);
+  /* Version 33 wrote nothing there, whatever the bytes hold. */
+  uint16_t version = 33;
+  source.piSquelch = 1;
+  memcpy((uint8_t *)&source + offsetof(Settings, version), &version,
+         sizeof(version));
+  TEST_ASSERT_TRUE(
+      settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.piSquelch);
+  TEST_ASSERT_EQUAL_UINT8(0, out.audioCues);
+  source.version = SETTINGS_VERSION;
+  source.piSquelch = 9;
+  source.audioCues = 3;
+  TEST_ASSERT_TRUE(
+      settingsFromBlob((const uint8_t *)&source, sizeof(source), &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.piSquelch);
+  TEST_ASSERT_EQUAL_UINT8(0, out.audioCues);
+}
+
 /* A newer firmware's blob keeps touch off, and a stray byte there reads as
  * on rather than refusing every setting. */
 static void touch_off_survives_a_newer_blob(void) {
@@ -2075,7 +2106,7 @@ static void touch_off_survives_a_newer_blob(void) {
 static void the_pc_link_in_version_32_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_size_t(277, offsetof(Settings, pcLink));
   TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
-  TEST_ASSERT_EQUAL_UINT16(33, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   TEST_ASSERT_EQUAL_UINT8(0, source.pcLink);
@@ -2123,7 +2154,7 @@ static void the_pc_link_survives_a_newer_blob(void) {
 static void the_battery_check_in_version_32_padding_reads_as_off(void) {
   TEST_ASSERT_EQUAL_size_t(278, offsetof(Settings, batteryCheck));
   TEST_ASSERT_EQUAL_size_t(V33_SIZE, sizeof(Settings));
-  TEST_ASSERT_EQUAL_UINT16(33, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   TEST_ASSERT_EQUAL_UINT8(0, source.batteryCheck);
@@ -2201,7 +2232,7 @@ static void the_language_in_version_32_padding_reads_as_english(void) {
  * starts with, and the rest of it is kept. */
 static void a_version_31_blob_gets_the_default_keypad_timeout(void) {
   TEST_ASSERT_EQUAL_size_t(V31_SIZE, offsetof(Settings, keypadTimeoutS));
-  TEST_ASSERT_EQUAL_UINT16(33, SETTINGS_VERSION);
+  TEST_ASSERT_EQUAL_UINT16(34, SETTINGS_VERSION);
   Settings source;
   settingsDefaults(&source);
   source.touchOff = 1;
@@ -2572,6 +2603,7 @@ int main(int, char **) {
   RUN_TEST(touch_off_survives_a_newer_blob);
   RUN_TEST(the_pc_link_in_version_32_padding_reads_as_off);
   RUN_TEST(the_pc_link_survives_a_newer_blob);
+  RUN_TEST(pi_squelch_and_audio_cues_start_off_and_stray_bytes_read_as_off);
   RUN_TEST(the_battery_check_in_version_32_padding_reads_as_off);
   RUN_TEST(the_language_in_version_32_padding_reads_as_english);
   RUN_TEST(touch_is_on_and_takes_only_0_or_1);

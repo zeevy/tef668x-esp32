@@ -109,6 +109,8 @@ typedef enum {
   ROW_CHIME,
   ROW_KEY_BEEPS,
   ROW_EDGE_BEEP,
+  ROW_AUDIO_CUES,
+  ROW_PI_SQUELCH,
   ROW_KEYPAD_TIMEOUT,
   ROW_MENU_TIMEOUT,
   ROW_TOUCH,
@@ -436,6 +438,10 @@ static const MenuRow kRdsRows[] = {
 static const MenuGroup kRdsGroup = GROUP(STR_MENU_RDS_GROUP, kRdsRows);
 
 static const MenuRow kFmRows[] = {
+    /* Silent presets until their own station is heard, so only the knob in
+     * Memory mode sees it. */
+    {STR_MENU_PI_SQUELCH, ROW_PI_SQUELCH, SRC_STORED, TABLE_RANGE, 1, NOLIST,
+     false, false, false, NULL, "psq"},
     {STR_MENU_BAND_PLAN, ROW_FM_REGION, SRC_STORED, TABLE_RANGE, 1, NOLIST,
      false, true, false, NULL, "rgn"},
     /*
@@ -695,6 +701,8 @@ static const MenuRow kControlRows[] = {
      false, false, false, NULL, "bpe"},
     {STR_MENU_START_CHIME, ROW_CHIME, SRC_STORED, TABLE_RANGE, 1, NOLIST, false,
      true, false, NULL, "bps"},
+    {STR_MENU_AUDIO_CUES, ROW_AUDIO_CUES, SRC_STORED, TABLE_RANGE, 1, NOLIST,
+     false, false, false, NULL, "cue"},
     {STR_MENU_KEYPAD_TIMEOUT, ROW_KEYPAD_TIMEOUT, SRC_STORED, TABLE_RANGE, 5,
      NOLIST, true, false, false, NULL, "kpt"},
     {STR_MENU_MENU_TIMEOUT, ROW_MENU_TIMEOUT, SRC_STORED, TABLE_RANGE, 10,
@@ -2082,6 +2090,12 @@ static void textOf(const MenuRow *row, int32_t v, char *out, size_t len) {
               : v == BEEP_KEYS          ? STR_MENU_KEYS
               : v == BEEP_KEYS_AND_LONG ? STR_MENU_KEYS_LONG
                                         : STR_MENU_EVERY_PRESS);
+      return;
+    case ROW_AUDIO_CUES:
+      putText(out, len,
+              v == CUES_OFF     ? STR_COMMON_OFF
+              : v == CUES_TONES ? STR_MENU_TONES
+                                : STR_MENU_MORSE);
       return;
     case ROW_HOTSPOT:
       putText(out, len,
@@ -3657,6 +3671,31 @@ uint32_t menuTaskPlace(void) {
   /* The level in two bits, the group in four, then the sub-group. */
   return (uint32_t)sMenu.level | (uint32_t)(sMenu.group & 0xF) << 2 |
          (uint32_t)sMenu.inSub << 6 | (uint32_t)(sMenu.sub & 0x1F) << 7;
+}
+
+void menuTaskCueView(CueView *v) {
+  v->menuOpen = true;
+  v->menuValue = 0;
+  if (sChoice.active) {
+    v->menuDepth = 8;
+    v->menuAt = sChoice.cursor;
+    v->menuCount = sChoice.count;
+  } else if (sCard.open) {
+    v->menuDepth = 9;
+    v->menuAt = sCard.cursor;
+    v->menuCount = 2;
+  } else if (menuIsOpen(&sMenu)) {
+    const bool groups = sMenu.level == MENU_GROUPS;
+    v->menuDepth = (uint8_t)(sMenu.level + (sMenu.inSub ? 1 : 0));
+    v->menuAt = groups ? sMenu.group : sMenu.row;
+    v->menuCount = groups ? GROUP_COUNT : list()->count;
+    v->menuValue = menuIsEditing(&sMenu) ? sMenu.value : 0;
+  } else {
+    v->menuOpen = false;
+    v->menuDepth = 0;
+    v->menuAt = 0;
+    v->menuCount = 0;
+  }
 }
 
 /* Put the cursor on the Restart row, wherever the tables hold it. False when
