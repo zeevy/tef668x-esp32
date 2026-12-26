@@ -62,3 +62,7 @@ size_t wsTextHeader(size_t len, uint8_t out[WS_HEADER_MAX]) {
 bool wsIsClose(const uint8_t *data, size_t len) {
   return data != NULL && len > 0 && (data[0] & 0x0F) == 0x8;
 }
+
+bool wsPushDue(uint32_t now, uint32_t lastMs, uint32_t everyMs) {
+  return now - lastMs >= everyMs;
+}

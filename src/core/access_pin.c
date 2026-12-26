@@ -35,7 +35,7 @@ bool accessPinParse(const char *text, uint32_t *out) {
 
 void accessPinGateReset(AccessPinGate *gate) {
   gate->wrong = 0;
-  gate->lockedUntilMs = 0;
+  gate->lockedAtMs = 0;
   gate->locked = false;
 }
 
@@ -43,15 +43,16 @@ bool accessPinGateLocked(const AccessPinGate *gate, uint32_t nowMs) {
   if (!gate->locked) {
     return false;
   }
-  /* Signed difference, so the answer stays right across the 49 day wrap. */
-  return (int32_t)(nowMs - gate->lockedUntilMs) < 0;
+  /* How long ago it began, not whether its end has come: an end more than
+   * 24.8 days old would read as one still ahead. */
+  return nowMs - gate->lockedAtMs < ACCESS_PIN_LOCKOUT_MS;
 }
 
 uint32_t accessPinGateRetryAfterMs(const AccessPinGate *gate, uint32_t nowMs) {
   if (!accessPinGateLocked(gate, nowMs)) {
     return 0;
   }
-  return gate->lockedUntilMs - nowMs;
+  return ACCESS_PIN_LOCKOUT_MS - (nowMs - gate->lockedAtMs);
 }
 
 bool accessPinGateCheck(AccessPinGate *gate, uint32_t expected, uint32_t given,
@@ -72,7 +73,7 @@ bool accessPinGateCheck(AccessPinGate *gate, uint32_t expected, uint32_t given,
   }
   if (gate->wrong >= ACCESS_PIN_MAX_ATTEMPTS) {
     gate->locked = true;
-    gate->lockedUntilMs = nowMs + ACCESS_PIN_LOCKOUT_MS;
+    gate->lockedAtMs = nowMs;
   }
   return false;
 }

@@ -33,8 +33,8 @@ static AccessPinGate sXdrGate;
 /* Hex session token, or empty when nobody is signed in. */
 static char sSessionToken[33] = "";
 
-/* Millisecond count the session stops being accepted at. */
-static uint32_t sSessionExpiresMs = 0;
+/* Millisecond count the session began at. */
+static uint32_t sSessionStartMs = 0;
 
 bool inSetupMode(void) {
   /* Not with the hotspot set On: the person using the radio chose it and can
@@ -49,7 +49,7 @@ static void newSession(void) {
   snprintf(sSessionToken, sizeof(sSessionToken), "%08lx%08lx%08lx%08lx",
            (unsigned long)esp_random(), (unsigned long)esp_random(),
            (unsigned long)esp_random(), (unsigned long)esp_random());
-  sSessionExpiresMs = millis() + WEB_SESSION_TTL_SECONDS * 1000UL;
+  sSessionStartMs = millis();
 }
 
 bool webPinIsDefault(void) {
@@ -70,7 +70,7 @@ void webPinChanged(uint32_t pin) {
 
 void dropSession(void) {
   sSessionToken[0] = '\0';
-  sSessionExpiresMs = 0;
+  sSessionStartMs = 0;
 }
 
 static bool constantTimeEqual(const char *a, const char *b, size_t len) {
@@ -85,7 +85,7 @@ bool signedIn(void) {
   if (sSessionToken[0] == '\0') {
     return false;
   }
-  if ((int32_t)(millis() - sSessionExpiresMs) >= 0) {
+  if (millis() - sSessionStartMs >= WEB_SESSION_TTL_SECONDS * 1000UL) {
     dropSession();
     return false;
   }

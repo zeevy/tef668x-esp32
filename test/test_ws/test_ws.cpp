@@ -96,6 +96,16 @@ static void a_close_from_the_browser_is_told_from_the_rest(void) {
   TEST_ASSERT_FALSE(wsIsClose(NULL, 4));
 }
 
+/* The clock wraps at 49.7 days, and a gap of more than half of that must
+ * not read as a time still to come. */
+static void a_frame_is_due_after_any_gap(void) {
+  TEST_ASSERT_FALSE(wsPushDue(1499, 1000, 500));
+  TEST_ASSERT_TRUE(wsPushDue(1500, 1000, 500));
+  TEST_ASSERT_TRUE(wsPushDue(25UL * 86400000UL, 0, 500));
+  TEST_ASSERT_TRUE(wsPushDue(300, 0xFFFFFF00UL, 500));
+  TEST_ASSERT_FALSE(wsPushDue(100, 0xFFFFFFF0UL, 500));
+}
+
 int main(int, char **) {
   UNITY_BEGIN();
   RUN_TEST(the_rfc_example_hashes_the_key_and_the_guid);
@@ -107,5 +117,6 @@ int main(int, char **) {
   RUN_TEST(from_126_bytes_the_length_takes_two_more);
   RUN_TEST(a_text_over_65535_bytes_is_not_framed);
   RUN_TEST(a_close_from_the_browser_is_told_from_the_rest);
+  RUN_TEST(a_frame_is_due_after_any_gap);
   return UNITY_END();
 }
