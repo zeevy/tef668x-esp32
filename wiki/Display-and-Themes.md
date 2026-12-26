@@ -63,7 +63,7 @@ The screen light fades up over 750 ms when the radio starts, and dims over 750 m
 
 The mark turns to the theme's fault colour, red in most themes, at 20 % or less. The [web page](Web-Page.md#the-frame)'s header follows this setting too: it shows the per cent or the volts, and no battery with Battery Off. The percentage is the voltage mapped from 3.0 V (empty) to 4.2 V (full), not a measure of the charge left.
 
-When a reading is at 20 % or less, the radio also shows `Battery low` for a moment, with a low tone if [Audio cues](Controls.md#audio-cues) are on. While it stays low, a later reading repeats it after 10 minutes. This needs a new reading, so with Wi-Fi on it needs **Battery Check** On.
+When a reading is at 20 % or less, the radio also shows `Battery low` for a moment, with a low tone if [Audio cues](Controls.md#audio-cues) are on. A dimmed screen lights up for it. While it stays low, a later reading repeats it after 10 minutes. This needs a new reading, so with Wi-Fi on it needs **Battery Check** On.
 
 The battery is read once, at start up, because the ESP32's Wi-Fi uses the same part of the chip that reads it. While Wi-Fi is off it is read every second. **Menu > Diagnostics > Battery Voltage** shows the reading, with `at start` after it when it is the reading from start up.
 

@@ -796,6 +796,34 @@ static void a_text_with_no_terminator_ends_at_its_highest_segment(void) {
   TEST_ASSERT_EQUAL_STRING("FEVER 94.3 FM", rds.info.rt);
 }
 
+/* A station may send every group twice. The second copy is not the text
+ * coming round again, so nothing is shown until it does. */
+static void a_group_sent_twice_does_not_end_the_text(void) {
+  const char *t = "FEVER 94.3 FM   ";
+  for (int pass = 0; pass < 2; pass++) {
+    for (int seg = 0; seg < 4; seg++) {
+      RdsRead r = group(0x1234, blockB2A(false, (uint8_t)seg),
+                        pair(t[seg * 4], t[seg * 4 + 1]),
+                        pair(t[seg * 4 + 2], t[seg * 4 + 3]));
+      rdsFeed(&rds, &r);
+      rdsFeed(&rds, &r);
+      if (pass == 0) {
+        TEST_ASSERT_FALSE(rds.info.hasRt);
+      }
+    }
+  }
+  TEST_ASSERT_EQUAL_STRING("FEVER 94.3 FM", rds.info.rt);
+}
+
+/* A text of one segment and no terminator has only that segment to send. */
+static void a_text_of_one_segment_is_shown_the_third_time(void) {
+  sendRtPass("OK  ", 1);
+  sendRtPass("OK  ", 1);
+  TEST_ASSERT_FALSE(rds.info.hasRt);
+  sendRtPass("OK  ", 1);
+  TEST_ASSERT_EQUAL_STRING("OK", rds.info.rt);
+}
+
 /* A station may send a new text without toggling the flag. Until the whole of
  * it has arrived the last whole text stands, never a mix of the two. */
 static void a_new_text_under_the_same_flag_is_never_mixed_with_the_old(void) {
@@ -2083,6 +2111,8 @@ int main(int, char **) {
   RUN_TEST(the_flag_toggling_drops_a_text_that_was_being_built);
   RUN_TEST(a_damaged_text_block_leaves_its_characters_out);
   RUN_TEST(a_text_with_no_terminator_ends_at_its_highest_segment);
+  RUN_TEST(a_group_sent_twice_does_not_end_the_text);
+  RUN_TEST(a_text_of_one_segment_is_shown_the_third_time);
   RUN_TEST(a_steady_bad_signal_never_shortens_a_text);
   RUN_TEST(the_text_arrives_whole_once_the_damage_stops);
   RUN_TEST(a_pass_cut_short_does_not_shorten_the_text);

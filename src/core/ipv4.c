@@ -40,6 +40,11 @@ void ipv4Format(uint32_t address, char *out, size_t cap) {
            (unsigned)((address >> 8) & 0xFF), (unsigned)(address & 0xFF));
 }
 
+bool ipv4DnsUsable(uint32_t address) {
+  const uint32_t first = address >> 24;
+  return address == 0 || (first != 0 && first != 127 && first < 224);
+}
+
 bool ipv4SetUsable(uint32_t address, uint32_t mask, uint32_t gateway) {
   const uint32_t hosts = ~mask;
   /* Ones then zeros leaves a host part one short of a power of two. A mask

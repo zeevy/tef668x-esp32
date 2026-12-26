@@ -146,6 +146,9 @@ static void repairVersion35(Settings *out) {
        !ipv4SetUsable(out->ipAddress, out->ipMask, out->ipGateway))) {
     out->ipFixed = 0;
   }
+  if (!ipv4DnsUsable(out->ipDns)) {
+    out->ipDns = 0;
+  }
 }
 
 /* The same for version 34's two, which live in version 33's padding. */
@@ -408,7 +411,8 @@ bool settingsValid(const Settings *s) {
     return false;
   }
   if (s->ipFixed != 0 &&
-      !ipv4SetUsable(s->ipAddress, s->ipMask, s->ipGateway)) {
+      (!ipv4SetUsable(s->ipAddress, s->ipMask, s->ipGateway) ||
+       !ipv4DnsUsable(s->ipDns))) {
     return false;
   }
 

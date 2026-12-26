@@ -2529,6 +2529,15 @@ static void a_fixed_address_has_to_be_usable(void) {
   TEST_ASSERT_TRUE(settingsFromBlob(&s, sizeof(s), &out));
   TEST_ASSERT_EQUAL_UINT8(0, out.ipFixed);
   TEST_ASSERT_EQUAL_STRING("home", out.wifiSsid);
+
+  /* A DNS server no name can be asked of is refused, and stored it costs
+   * only itself: the gateway is asked in its place. */
+  s = withFixedAddress();
+  s.ipDns = 0x7F000001;
+  TEST_ASSERT_FALSE(settingsValid(&s));
+  TEST_ASSERT_TRUE(settingsFromBlob(&s, sizeof(s), &out));
+  TEST_ASSERT_EQUAL_UINT8(1, out.ipFixed);
+  TEST_ASSERT_EQUAL_UINT32(0, out.ipDns);
 }
 
 static void a_fixed_address_and_older_or_newer_blobs(void) {

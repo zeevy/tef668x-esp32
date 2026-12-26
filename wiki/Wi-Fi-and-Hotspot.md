@@ -46,7 +46,7 @@ Saving new details makes the radio try that network at once. If Hotspot was On, 
 
 The router gives the radio its address. To keep one address of your choice, open the web page's [Network](Web-Page.md#network) screen, press **Change** on the **IP address** row, pick **Fixed** and save. The form starts with the address in use, so saving it as it is keeps that address. Choose an address your router does not give to other devices.
 
-- The IP address, the subnet mask and the gateway have to belong together, or the radio refuses them. An empty DNS server means the gateway.
+- The IP address, the subnet mask and the gateway have to belong together, or the radio refuses them. An empty DNS server means the gateway. An address no DNS server can have, such as `127.0.0.1`, is refused.
 - A wrong address leaves the radio where the web page cannot reach it. On the radio, set **Menu > Connectivity > IP Address** back to `Auto`.
 - Saving another network's name goes back to `Auto`.
 - The menu cannot type an address. It can switch back to `Fixed` once one is saved.

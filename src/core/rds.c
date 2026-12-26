@@ -207,6 +207,7 @@ static void clearStation(Rds *rds) {
   rds->rtMaxIsShort = false;
   rds->rtLastSegment = 0;
   rds->rtLastSegmentSeen = false;
+  rds->rtRepeats = 0;
   rds->rtWrapped = false;
 
   rds->info.afCount = 0;
@@ -558,7 +559,14 @@ static void feedRtSegment(Rds *rds, uint8_t segment, bool shortSegments) {
   /* Going backwards means the station has finished a pass and started
    * again, which is what makes the highest segment a length rather than
    * simply how far this pass has got. */
-  if (rds->rtLastSegmentSeen && segment <= rds->rtLastSegment) {
+  if (rds->rtLastSegmentSeen && segment < rds->rtLastSegment) {
+    rds->rtWrapped = true;
+  }
+  /* A repeat is often the same group sent twice. Only a first segment heard
+   * three times running, with no other, is a text of one segment. */
+  if (rds->rtLastSegmentSeen && segment == 0 && rds->rtLastSegment == 0 &&
+      rds->rtMaxSegment == 0 && ++rds->rtRepeats >= 2) {
+    rds->rtRepeats = 2;
     rds->rtWrapped = true;
   }
   rds->rtLastSegment = segment;
@@ -670,6 +678,7 @@ static void rtRestart(Rds *rds) {
   rds->rtMaxSegmentSeen = false;
   rds->rtMaxIsShort = false;
   rds->rtLastSegmentSeen = false;
+  rds->rtRepeats = 0;
   rds->rtWrapped = false;
 }
 
