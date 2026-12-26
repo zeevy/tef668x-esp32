@@ -131,6 +131,24 @@ static void a_medium_wave_station_reads_in_kilohertz(void) {
   TEST_ASSERT_EQUAL_UINT32(1377, state.sweepKHz);
 }
 
+static void the_schedule_names_an_am_station_with_no_name_of_its_own(void) {
+  in.scheduleName = "Radio One";
+  snap.settings.band = BAND_MW;
+  snap.settings.freqKHz = 1377;
+  buildNow();
+  TEST_ASSERT_EQUAL_STRING("Radio One", state.memoryName);
+  storedName = "MIRCHI";
+  snap.memorySlot = 4;
+  buildNow();
+  TEST_ASSERT_EQUAL_STRING("MIRCHI", state.memoryName);
+  /* FM stations name themselves. */
+  snap.memorySlot = MEMORY_NO_SLOT;
+  snap.settings.band = BAND_FM;
+  snap.settings.freqKHz = 106400;
+  buildNow();
+  TEST_ASSERT_NULL(state.memoryName);
+}
+
 static void shortwave_names_the_metre_band_it_is_inside(void) {
   snap.settings.band = BAND_SW;
   snap.settings.freqKHz = 9420;
@@ -780,6 +798,7 @@ int main(void) {
   RUN_TEST(an_fm_station_reads_in_megahertz_with_its_scale);
   RUN_TEST(a_medium_wave_station_reads_in_kilohertz);
   RUN_TEST(shortwave_names_the_metre_band_it_is_inside);
+  RUN_TEST(the_schedule_names_an_am_station_with_no_name_of_its_own);
   RUN_TEST(a_frequency_off_the_band_sits_at_the_nearest_end_of_the_scale);
   RUN_TEST(no_band_plan_leaves_the_scale_out);
   RUN_TEST(a_band_that_does_not_exist_gives_empty_text_and_no_scale);

@@ -112,6 +112,7 @@ function Schedule() {
     read();
   }, []);
   async function send(file) {
+    if (sending) return;
     const form = new FormData();
     form.append('file', file);
     setSending(true);
@@ -125,7 +126,7 @@ function Schedule() {
   }
   async function remove() {
     try {
-      await upload('/api/schedule/delete', new FormData());
+      say(await upload('/api/schedule/delete', new FormData()));
     } catch (e) {
       refused(e);
     }

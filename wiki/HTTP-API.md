@@ -596,7 +596,7 @@ Saved. It will come up on 106.40 MHz, squelch Off.
 | Call | PIN | What it does |
 |---|---|---|
 | `GET /api/schedule` | No | `{"size":488257,"us":14783}`: the bytes held, 0 for none, and how long the last lookup took in microseconds |
-| `POST /api/schedule` | Yes | Takes an EiBi `sked` CSV file as a multipart upload. Answers `Schedule saved.`, 400 for another file, 413 above 900 KB |
+| `POST /api/schedule` | Yes | Takes an EiBi `sked` CSV file as a multipart upload. Answers `Schedule saved.`, 400 for another file, 413 above 900 KB or when the storage is near full, 503 when the storage did not take it |
 | `POST /api/schedule/delete` | Yes | Removes the file |
 
 ## For measuring

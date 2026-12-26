@@ -2314,7 +2314,9 @@ void screenTaskPoll(void) {
   memset(&in, 0, sizeof(in));
   in.snap = &snap;
   in.planValid = radioTaskPlan(&in.plan);
-  in.scheduleName = scheduleName(snap.settings.freqKHz);
+  if (bandModulation(snap.settings.band) != MODULATION_FM) {
+    in.scheduleName = scheduleName(snap.settings.freqKHz);
+  }
   in.readChannel = memoryStoreRead;
   in.memoryGeneration = memoryStoreGeneration();
   InputStatus input;

@@ -12,6 +12,7 @@ static File sNew;
 static File sOld; /* Held open between reads, closed when the file changes. */
 static EibiFsResult sResult = EIBI_FS_OK;
 static uint32_t sWritten = 0;
+static uint32_t sRoom = 0;
 static uint32_t sGeneration = 1;
 /* Set once the file system was asked and held no file, so that it is not
  * asked again on every screen pass. */
@@ -23,10 +24,22 @@ static void letGo(void) {
   }
 }
 
+void eibiFsStart(void) {
+  if (LittleFS.exists(EIBI_NEW_PATH)) {
+    LittleFS.remove(EIBI_NEW_PATH);
+  }
+}
+
 void eibiFsBegin(void) {
   eibiFsAbort();
   sResult = EIBI_FS_OK;
   sWritten = 0;
+  const size_t used = LittleFS.usedBytes() + EIBI_FS_KEEP_FREE_BYTES;
+  const size_t total = LittleFS.totalBytes();
+  sRoom = total > used ? (uint32_t)(total - used) : 0;
+  if (sRoom > EIBI_FS_MAX_BYTES) {
+    sRoom = EIBI_FS_MAX_BYTES;
+  }
   sNew = LittleFS.open(EIBI_NEW_PATH, "w");
   if (!sNew) {
     sResult = EIBI_FS_WRITE;
@@ -37,7 +50,7 @@ void eibiFsWrite(const uint8_t *data, size_t len) {
   if (sResult != EIBI_FS_OK || !sNew) {
     return;
   }
-  if (len > EIBI_FS_MAX_BYTES - sWritten) {
+  if (len > sRoom - sWritten) {
     sResult = EIBI_FS_TOO_BIG;
     return;
   }
@@ -63,6 +76,14 @@ static bool startsAsSchedule(void) {
 EibiFsResult eibiFsEnd(void) {
   if (sNew) {
     sNew.close();
+  }
+  /* The last part is written by the close, which says nothing when it
+   * fails, so the size is asked of the file. */
+  if (sResult == EIBI_FS_OK) {
+    File f = LittleFS.open(EIBI_NEW_PATH, "r");
+    if (!f || f.size() != sWritten) {
+      sResult = EIBI_FS_WRITE;
+    }
   }
   if (sResult == EIBI_FS_OK && !startsAsSchedule()) {
     sResult = EIBI_FS_NOT_SCHEDULE;
@@ -93,8 +114,9 @@ static File &held(void) {
   if (!sOld && !sNone) {
     if (LittleFS.exists(EIBI_PATH)) {
       sOld = LittleFS.open(EIBI_PATH, "r");
+    } else {
+      sNone = true;
     }
-    sNone = !sOld;
   }
   return sOld;
 }

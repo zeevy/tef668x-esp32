@@ -2,6 +2,7 @@
  * The broadcast schedule over HTTP: send the file, ask what is held, remove
  * it. The file is what names a station on LW, MW and SW.
  */
+#include "debug_log.h"
 #include "drivers/eibi_fs.h"
 #include "net/web_api_internal.h"
 #include "net/web_internal.h"
@@ -11,11 +12,24 @@
 
 static WebContext *sWeb = NULL;
 
-/* One upload at a time: whether one began, whether it may be written, and
- * how it ended. */
+/* The flags of the upload in the request being handled: whether one began,
+ * whether it was signed in, whether it is being written, and how it ended. */
 static bool sGot = false;
-static bool sAllowed = false;
-static EibiFsResult sResult = EIBI_FS_OK;
+static bool sSigned = false;
+static bool sWriting = false;
+static EibiFsResult sResult = EIBI_FS_WRITE;
+
+void webApiScheduleNewRequest(void) {
+  /* A body that broke off never reaches the reply that clears these, and the
+   * next request must not be taken for it. */
+  if (sWriting) {
+    eibiFsAbort();
+  }
+  sGot = false;
+  sSigned = false;
+  sWriting = false;
+  sResult = EIBI_FS_WRITE;
+}
 
 static void handleScheduleData(void) {
   /* The server calls this for a plain body too, with no upload behind it. */
@@ -24,38 +38,45 @@ static void handleScheduleData(void) {
   }
   HTTPUpload &upload = sWeb->server.upload();
   if (upload.status == UPLOAD_FILE_START) {
-    sAllowed = !sGot && signedIn();
-    sGot = true;
-    if (sAllowed) {
-      eibiFsBegin();
+    if (sGot) {
+      return; /* A second file in one request is dropped. */
     }
-  } else if (!sAllowed) {
+    sGot = true;
+    sSigned = signedIn();
+    sWriting = sSigned;
+    if (sWriting) {
+      eibiFsBegin();
+    } else {
+      DebugLog.println(F("[web] schedule refused, no PIN"));
+    }
+  } else if (!sWriting) {
     return;
   } else if (upload.status == UPLOAD_FILE_WRITE) {
+    /* The whole upload is one pass of the loop, and 488 KB takes over 10 s. */
+    feedLoopWDT();
     eibiFsWrite(upload.buf, upload.currentSize);
   } else if (upload.status == UPLOAD_FILE_END) {
     sResult = eibiFsEnd();
-    sAllowed = false;
+    sWriting = false;
+    DebugLog.printf("[web] schedule upload ended, result %d\n", (int)sResult);
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
     eibiFsAbort();
-    sAllowed = false;
-    sGot = false;
+    sWriting = false;
+    DebugLog.println(F("[web] schedule upload broke off"));
   }
 }
 
 static void handleScheduleDone(void) {
-  const bool got = sGot;
-  sGot = false;
-  sAllowed = false;
-  if (!requireAuth(false)) {
+  /* The session may run out while a signed in upload is still arriving. */
+  if (!sSigned && !requireAuth(false)) {
     return;
   }
-  if (!got) {
+  if (!sGot) {
     apiFail(400, "Send the schedule file as an upload.");
   } else if (sResult == EIBI_FS_NOT_SCHEDULE) {
     apiFail(400, "That is not an EiBi schedule file, such as sked-b26.csv.");
   } else if (sResult == EIBI_FS_TOO_BIG) {
-    apiFail(413, "The file is larger than 900 KB.");
+    apiFail(413, "The file is too large for the storage.");
   } else if (sResult != EIBI_FS_OK) {
     apiFail(503, "Not saved: the storage did not take the file.");
   } else {
@@ -75,6 +96,7 @@ static void handleScheduleDelete(void) {
     return;
   }
   eibiFsRemove();
+  DebugLog.println(F("[web] schedule removed"));
   sWeb->server.send(200, "text/plain", "Schedule removed.\n");
 }
 

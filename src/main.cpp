@@ -30,6 +30,7 @@
 #include "drivers/analog.h"
 #include "drivers/battery_adc.h"
 #include "drivers/device_id.h"
+#include "drivers/eibi_fs.h"
 #include "drivers/logbook_fs.h"
 #include "drivers/power.h"
 #include "drivers/settings_nvs.h"
@@ -525,6 +526,7 @@ void setup() {
    * which is not instant, and the panel must not sit dark waiting on it.
    */
   logbookFsBegin();
+  eibiFsStart();
 
   /* The radio's half of the settings, once its task exists, and the beeps,
    * the Touch switch and the auto off time, once the input has begun. */

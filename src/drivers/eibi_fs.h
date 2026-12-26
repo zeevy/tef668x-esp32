@@ -13,6 +13,8 @@
 
 /* The current file is 488 KB. */
 #define EIBI_FS_MAX_BYTES (900u * 1024u)
+/* Left free for the station log and the DX files. */
+#define EIBI_FS_KEEP_FREE_BYTES (200u * 1024u)
 
 typedef enum {
   EIBI_FS_OK = 0,
@@ -20,6 +22,10 @@ typedef enum {
   EIBI_FS_TOO_BIG,
   EIBI_FS_WRITE /* The file system did not take it. */
 } EibiFsResult;
+
+/* Drop a half received file left by a restart. Call once, after the file
+ * system is mounted. */
+void eibiFsStart(void);
 
 /* Receive a file: begin, give its parts, then end. Abort drops it. */
 void eibiFsBegin(void);

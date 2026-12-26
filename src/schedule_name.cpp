@@ -45,6 +45,7 @@ const char *scheduleName(uint32_t khz) {
     EibiTime when;
     when.minute = (uint16_t)(utc.tm_hour * 60 + utc.tm_min);
     when.weekday = (uint8_t)(utc.tm_wday == 0 ? 7 : utc.tm_wday);
+    when.date = (uint16_t)((utc.tm_mon + 1) * 100 + utc.tm_mday);
     EibiHit hit;
     const uint32_t start = micros();
     eibiFind(eibiFsRead, NULL, eibiFsSize(), khz, &when, &hit);

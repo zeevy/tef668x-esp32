@@ -9,9 +9,13 @@
 #define FIELD_DAYS 2
 #define FIELD_NAME 4
 #define FIELD_PERSISTENCE 8
+#define FIELD_START 9
+#define FIELD_STOP 10
 
-/* A line the file itself marks as not on air. */
+/* The persistence marks of a line not on air at all, and of one on air only
+ * between its two dates. */
 #define INACTIVE '8'
+#define DATED '6'
 
 static const char *const kDays[] = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"};
 
@@ -130,6 +134,38 @@ static bool onDay(const char *s, size_t len, uint8_t weekday) {
   return hit;
 }
 
+/* A date field, day then month as "DDMM", as month times 100 plus day; 0 when
+ * it holds none. */
+static uint16_t dateOf(const char *s, size_t len) {
+  if (len < 4) {
+    return 0;
+  }
+  for (int i = 0; i < 4; i++) {
+    if (s[i] < '0' || s[i] > '9') {
+      return 0;
+    }
+  }
+  return (uint16_t)(((s[2] - '0') * 10 + (s[3] - '0')) * 100 +
+                    (s[0] - '0') * 10 + (s[1] - '0'));
+}
+
+/* Whether a dated line takes in `date`. With no start date it takes in none,
+ * and with no end date it runs on. */
+static bool inDates(const char *line, uint16_t date) {
+  size_t len = 0;
+  const char *s = field(line, FIELD_START, &len);
+  const uint16_t from = s != NULL ? dateOf(s, len) : 0;
+  s = field(line, FIELD_STOP, &len);
+  const uint16_t to = s != NULL ? dateOf(s, len) : 0;
+  if (from == 0) {
+    return false;
+  }
+  if (to == 0) {
+    return date >= from;
+  }
+  return from <= to ? date >= from && date <= to : date >= from || date <= to;
+}
+
 bool eibiLineOnAir(const char *line, uint32_t khz, const EibiTime *when,
                    char *name) {
   if (line == NULL || when == NULL || name == NULL) {
@@ -138,7 +174,7 @@ bool eibiLineOnAir(const char *line, uint32_t khz, const EibiTime *when,
   const uint32_t at = tenths(line);
   const uint32_t want = khz * 10U;
   /* Within half a kHz, which is what a radio tuning whole kHz can hear. */
-  if (at == 0 || (at > want ? at - want : want - at) >= 5U) {
+  if (at == 0 || (at > want ? at - want : want - at) > 5U) {
     return false;
   }
   size_t len = 0;
@@ -164,7 +200,8 @@ bool eibiLineOnAir(const char *line, uint32_t khz, const EibiTime *when,
     return false;
   }
   s = field(line, FIELD_PERSISTENCE, &len);
-  if (s == NULL || (len == 1 && s[0] == INACTIVE)) {
+  if (s == NULL || (len == 1 && s[0] == INACTIVE) ||
+      (len == 1 && s[0] == DATED && !inDates(line, when->date))) {
     return false;
   }
   s = field(line, FIELD_NAME, &len);
@@ -183,16 +220,31 @@ bool eibiLineOnAir(const char *line, uint32_t khz, const EibiTime *when,
   return true;
 }
 
-/* The first whole line that starts at or after `offset`, into `line`. False
- * at the end. `*next` is where the line after it starts. */
-static bool lineAt(EibiRead read, void *ctx, uint32_t offset, char *line,
-                   uint32_t *next) {
+/* The file, and how many reads this lookup has left. */
+typedef struct {
+  EibiRead read;
+  void *ctx;
+  unsigned left;
+} Source;
+
+static size_t take(Source *src, uint32_t offset, char *out, size_t len) {
+  if (src->left == 0) {
+    return 0;
+  }
+  src->left--;
+  return src->read(src->ctx, offset, out, len);
+}
+
+/* The first line with a frequency that starts at or after `offset`, into
+ * `line`. False at the end, or with no reads left. `*next` is where the line
+ * after it starts. */
+static bool lineAt(Source *src, uint32_t offset, char *line, uint32_t *next) {
   char buf[EIBI_LINE_MAX];
   if (offset > 0) {
     /* From one byte before, so a line that starts at `offset` is kept. */
     offset--;
     for (;;) {
-      const size_t n = read(ctx, offset, buf, sizeof(buf));
+      const size_t n = take(src, offset, buf, sizeof(buf));
       if (n == 0) {
         return false;
       }
@@ -204,16 +256,22 @@ static bool lineAt(EibiRead read, void *ctx, uint32_t offset, char *line,
       offset += (uint32_t)n;
     }
   }
-  const size_t n = read(ctx, offset, buf, sizeof(buf) - 1);
-  if (n == 0) {
-    return false;
+  for (;;) {
+    const size_t n = take(src, offset, buf, sizeof(buf) - 1);
+    if (n == 0) {
+      return false;
+    }
+    const char *end = (const char *)memchr(buf, '\n', n);
+    const size_t len = end != NULL ? (size_t)(end - buf) : n;
+    memcpy(line, buf, len);
+    line[len] = '\0';
+    offset += (uint32_t)len + 1U;
+    /* A blank line, or a header, has no place in the order. */
+    if (tenths(line) != 0) {
+      *next = offset;
+      return true;
+    }
   }
-  const char *end = (const char *)memchr(buf, '\n', n);
-  const size_t len = end != NULL ? (size_t)(end - buf) : n;
-  memcpy(line, buf, len);
-  line[len] = '\0';
-  *next = offset + (uint32_t)len + 1U;
-  return true;
 }
 
 void eibiFind(EibiRead read, void *ctx, uint32_t size, uint32_t khz,
@@ -226,6 +284,7 @@ void eibiFind(EibiRead read, void *ctx, uint32_t size, uint32_t khz,
   if (read == NULL || when == NULL || khz == 0) {
     return;
   }
+  Source src = {read, ctx, EIBI_READS_MAX};
   /* The file runs upwards, but for a few rows under a kHz out of place. So
    * find a point below khz - 1 and read on until khz + 1 is passed. */
   const uint32_t below = (khz - 1U) * 10U;
@@ -236,25 +295,34 @@ void eibiFind(EibiRead read, void *ctx, uint32_t size, uint32_t khz,
   uint32_t next = 0;
   while (hi - lo > EIBI_LINE_MAX) {
     const uint32_t mid = lo + (hi - lo) / 2U;
-    if (!lineAt(read, ctx, mid, line, &next) || tenths(line) >= below) {
+    if (!lineAt(&src, mid, line, &next) || tenths(line) >= below) {
       hi = mid;
     } else {
       lo = mid;
     }
   }
   uint32_t at = lo;
-  while (at < size && lineAt(read, ctx, at, line, &next)) {
+  char last[EIBI_NAME_LEN + 1] = "";
+  while (at < size && lineAt(&src, at, line, &next)) {
     at = next;
     if (tenths(line) > above) {
       break;
     }
     char name[EIBI_NAME_LEN + 1];
-    if (eibiLineOnAir(line, khz, when, name)) {
-      if (out->name[0] == '\0') {
-        memcpy(out->name, name, sizeof(name));
-      } else if (out->others < UINT8_MAX) {
-        out->others++;
-      }
+    if (!eibiLineOnAir(line, khz, when, name)) {
+      continue;
     }
+    if (out->name[0] == '\0') {
+      memcpy(out->name, name, sizeof(name));
+    } else if (strcmp(name, out->name) != 0 && strcmp(name, last) != 0 &&
+               out->others < UINT8_MAX) {
+      out->others++;
+    }
+    memcpy(last, name, sizeof(name));
+  }
+  /* Cut off part way, the answer cannot be trusted. */
+  if (src.left == 0) {
+    out->name[0] = '\0';
+    out->others = 0;
   }
 }

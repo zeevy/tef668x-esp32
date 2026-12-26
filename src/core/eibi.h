@@ -19,6 +19,10 @@ extern "C" {
 
 #define EIBI_NAME_LEN 24
 #define EIBI_LINE_MAX 160
+/* The most reads one lookup makes. The real file takes about 32, and a
+ * frequency with a hundred rows about 150, so past this the file is not the
+ * schedule and no name is given. */
+#define EIBI_READS_MAX 400
 
 /* Read up to `len` bytes at `offset` into `out`. Returns how many, 0 at the
  * end or on a failed read. */
@@ -27,6 +31,7 @@ typedef size_t (*EibiRead)(void *ctx, uint32_t offset, char *out, size_t len);
 typedef struct {
   uint16_t minute; /* Minute of the UTC day, 0 to 1439. */
   uint8_t weekday; /* 1 Monday to 7 Sunday, the UTC day. */
+  uint16_t date;   /* Month times 100 plus day, 101 to 1231, UTC. */
 } EibiTime;
 
 typedef struct {

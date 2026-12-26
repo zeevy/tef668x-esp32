@@ -7,6 +7,7 @@
 #include "web_update.h"
 #include "debug_log.h"
 
+#include "web_api_internal.h"
 #include "web_internal.h"
 
 #include "band_scan_task.h"
@@ -493,6 +494,7 @@ void webLoop(void) {
   sUploadRejected = false;
   sUploadBlocked = NULL;
   sUploadShaWrong = NULL;
+  webApiScheduleNewRequest();
   radioSetNetServing(true);
   sWeb->server.handleClient();
   radioSetNetServing(false);

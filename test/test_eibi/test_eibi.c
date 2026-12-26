@@ -15,11 +15,11 @@
 void setUp(void) {}
 void tearDown(void) {}
 
-static const EibiTime MON_NOON = {12 * 60, 1};
+static const EibiTime MON_NOON = {12 * 60, 1, 1228};
 
 static bool onAir(const char *line, uint32_t khz, uint16_t minute,
                   uint8_t weekday) {
-  const EibiTime t = {minute, weekday};
+  const EibiTime t = {minute, weekday, 1228};
   char name[EIBI_NAME_LEN + 1];
   return eibiLineOnAir(line, khz, &t, name);
 }
@@ -105,6 +105,28 @@ static void a_special_day_or_an_inactive_line_is_left_out(void) {
   TEST_ASSERT_FALSE(onAir("9500;0000-2400;;X;A;E;;;8;;", 9500, 0, 1));
 }
 
+static bool between(const char *start, const char *stop, uint16_t date) {
+  char line[80];
+  snprintf(line, sizeof(line), "9500;0000-2400;;X;A;E;;;6;%s;%s", start, stop);
+  const EibiTime t = {720, 1, date};
+  char name[EIBI_NAME_LEN + 1];
+  return eibiLineOnAir(line, 9500, &t, name);
+}
+
+/* The dates are day then month, and a span may run over the new year. */
+static void a_line_for_part_of_the_season_keeps_to_its_dates(void) {
+  TEST_ASSERT_TRUE(between("0111", "1511", 1101));
+  TEST_ASSERT_TRUE(between("0111", "1511", 1115));
+  TEST_ASSERT_FALSE(between("0111", "1511", 1116));
+  TEST_ASSERT_FALSE(between("0111", "1511", 1228));
+  TEST_ASSERT_TRUE(between("1512", "0501", 1228));
+  TEST_ASSERT_TRUE(between("1512", "0501", 103));
+  TEST_ASSERT_FALSE(between("1512", "0501", 201));
+  TEST_ASSERT_TRUE(between("0111", "", 1228));
+  TEST_ASSERT_FALSE(between("", "1511", 1228));
+  TEST_ASSERT_FALSE(between("", "", 1228));
+}
+
 static void a_damaged_line_matches_nothing(void) {
   TEST_ASSERT_FALSE(onAir("", 9500, 0, 1));
   TEST_ASSERT_FALSE(onAir("9500", 9500, 0, 1));
@@ -176,6 +198,61 @@ static void it_finds_every_frequency_of_a_large_file(void) {
   }
 }
 
+static void a_station_listed_twice_is_counted_once(void) {
+  sFile =
+      "kHz:75;Time(UTC):93;\n"
+      "9500;0000-2400;;X;BBC;E;ME;;1;;\n"
+      "9500;0000-2400;;X;BBC;E;Eu;;1;;\n"
+      "9500;0000-2400;;X;RFI;E;Eu;;1;;\n";
+  TEST_ASSERT_EQUAL_UINT8(1, find(9500).others);
+}
+
+static void lines_with_no_number_do_not_mislead_the_search(void) {
+  static char big[20000];
+  size_t at = (size_t)snprintf(big, sizeof(big), "kHz:75;Time(UTC):93;\n");
+  for (int i = 0; i < 300; i++) {
+    at +=
+        (size_t)snprintf(big + at, sizeof(big) - at,
+                         "%d;0000-2400;;X;S%d;E;;;1;;\n\n\n", 1000 + i * 5, i);
+  }
+  sFile = big;
+  for (int i = 0; i < 300; i += 7) {
+    TEST_ASSERT_NOT_EQUAL(0, find((uint32_t)(1000 + i * 5)).name[0]);
+  }
+}
+
+/* A broken file must cost a bounded number of reads, since the lookup runs
+ * on the loop that draws the screen. */
+static unsigned sReads;
+static int sShape;
+
+static size_t readBroken(void *ctx, uint32_t offset, char *out, size_t len) {
+  (void)ctx;
+  sReads++;
+  if (offset >= 900000u) {
+    return 0;
+  }
+  for (size_t i = 0; i < len; i++) {
+    const uint32_t at = offset + (uint32_t)i;
+    if (sShape == 0) {
+      out[i] = 'x'; /* No line end anywhere. */
+    } else {
+      out[i] = "9500;0000-2400;;X;A;E;;;1;;\n"[at % 28];
+    }
+  }
+  return len;
+}
+
+static void a_broken_file_costs_a_bounded_number_of_reads(void) {
+  EibiHit h;
+  for (sShape = 0; sShape < 2; sShape++) {
+    sReads = 0;
+    eibiFind(readBroken, NULL, 900000u, 9500, &MON_NOON, &h);
+    TEST_ASSERT_LESS_OR_EQUAL_UINT(EIBI_READS_MAX, sReads);
+    TEST_ASSERT_EQUAL_STRING("", h.name);
+  }
+}
+
 static void an_empty_or_missing_file_finds_nothing(void) {
   sFile = "";
   TEST_ASSERT_EQUAL_STRING("", find(9500).name);
@@ -199,5 +276,9 @@ int main(void) {
   RUN_TEST(the_others_on_air_are_counted);
   RUN_TEST(it_finds_every_frequency_of_a_large_file);
   RUN_TEST(an_empty_or_missing_file_finds_nothing);
+  RUN_TEST(a_line_for_part_of_the_season_keeps_to_its_dates);
+  RUN_TEST(a_station_listed_twice_is_counted_once);
+  RUN_TEST(lines_with_no_number_do_not_mislead_the_search);
+  RUN_TEST(a_broken_file_costs_a_bounded_number_of_reads);
   return UNITY_END();
 }
