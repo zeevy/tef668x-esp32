@@ -272,8 +272,35 @@ def instantiate(source, weight, into, filled=False):
     if filled:
         pins["FILL"] = 1
     instancer.instantiateVariableFont(font, pins, inplace=True)
+    if filled:
+        shrink_lock(font)
     font.save(into)
     return into
+
+
+def shrink_lock(font):
+    """The lock is drawn 15 of 16 rows tall, where the header's other symbols
+    take rows 2 to 14, so beside them it looks low. It is cut to those
+    12 rows, about the middle of its own width."""
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+    name = font.getBestCmap()[0xE899]
+    glyf = font["glyf"]
+    glyphs = font.getGlyphSet()
+    glyf[name].recalcBounds(glyf)
+    row = font["head"].unitsPerEm / 16
+    scale = 12 / 15
+    middle = font["hmtx"][name][0] / 2
+    pen = TTGlyphPen(glyphs)
+    glyphs[name].draw(TransformPen(
+        pen, (scale, 0, 0, scale, middle * (1 - scale),
+              2 * row - scale * glyf[name].yMin)))
+    glyf[name] = pen.glyph()
+    glyf[name].recalcBounds(glyf)
+    font["hmtx"][name] = (font["hmtx"][name][0], glyf[name].xMin)
+    if "gvar" in font:
+        font["gvar"].variations.pop(name, None)
 
 
 def instantiate_subset(source, weight, letters, into):
