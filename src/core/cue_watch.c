@@ -92,6 +92,9 @@ bool cueWatch(CueWatch *w, CueMode mode, const CueView *view, uint32_t nowMs,
     out->count = 0;
     return true;
   }
+  if (mode != CUES_MORSE) {
+    w->toSend = false;
+  }
   if (!w->toSend || (uint32_t)(nowMs - w->movedMs) < CUE_DIAL_REST_MS) {
     return false;
   }

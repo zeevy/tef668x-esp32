@@ -1609,6 +1609,9 @@ static bool sendTone(void) {
                     first, second) == TEF668X_OK) {
       sToneOn = true;
       sToneHz = want;
+    } else {
+      /* The driver puts the station back when it cannot make the tone. */
+      sToneOn = false;
     }
   }
   return true;
@@ -1622,6 +1625,18 @@ static bool sendTone(void) {
 static void roundTone(RadioRound *r) {
   if (!sBeeping || sHushed || sendTone()) {
     return;
+  }
+  /* A fade the tone was played over starts again, and its first volume is
+   * sent before the station comes back, or the station would be loud for a
+   * round and then drop. */
+  if (millis() - sFadeFromMs < sFadeMs) {
+    sFadeFromMs = millis();
+    const int8_t db =
+        std::min(radioFadeVolume(agcTarget(r, r->wanted.volumeDb), 0, sFadeMs),
+                 r->heard.volumeDb);
+    if (tef668xSetVolume(db) == TEF668X_OK) {
+      sLastPushedVolume = db;
+    }
   }
   /* A squelch the tone lifted goes back first, or the noise it holds off
    * would sound until the next round. */
