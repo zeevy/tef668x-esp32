@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Gombhang") \
   X(MENU_BAND_EDGE_BEEP, "Sávhatár hang") \
   X(MENU_START_CHIME, "Indítási hang") \
+  X(MENU_AUDIO_CUES, "Hangjelzések") \
+  X(MENU_TONES, "Hangok") \
+  X(MENU_MORSE, "Morze") \
+  X(MENU_PI_SQUELCH, "PI zajzár") \
   X(MENU_KEYPAD_TIMEOUT, "Billentyűzet időkorlát") \
   X(MENU_TOUCH, "Érintés") \
   X(MENU_CALIBRATE_TOUCH, "Érintés kalibrálása") \

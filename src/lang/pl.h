@@ -66,6 +66,10 @@
   X(MENU_KEY_BEEPS, "Dźwięk klawiszy") \
   X(MENU_BAND_EDGE_BEEP, "Dźwięk końca pasma") \
   X(MENU_START_CHIME, "Dźwięk startu") \
+  X(MENU_AUDIO_CUES, "Sygnały dźwiękowe") \
+  X(MENU_TONES, "Tony") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Blokada PI") \
   X(MENU_KEYPAD_TIMEOUT, "Czas wpisywania") \
   X(MENU_TOUCH, "Dotyk") \
   X(MENU_CALIBRATE_TOUCH, "Kalibracja dotyku") \

@@ -27,6 +27,7 @@
 #include "core/squelch.h"
 #include "core/strings.h"
 #include "core/version.h"
+#include "cue_task.h"
 #include "drivers/analog.h"
 #include "drivers/battery_adc.h"
 #include "drivers/device_id.h"
@@ -604,6 +605,7 @@ void loop() {
   memoryStorePoll();
   bandScanTaskPoll();
   menuTaskPoll();
+  cueTaskPoll();
   sleepTaskPoll();
 
   wifiLoop();

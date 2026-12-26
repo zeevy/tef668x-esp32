@@ -65,6 +65,10 @@
   X(MENU_KEY_BEEPS, "Tóny tlačítek") \
   X(MENU_BAND_EDGE_BEEP, "Tón konce pásma") \
   X(MENU_START_CHIME, "Tón při startu") \
+  X(MENU_AUDIO_CUES, "Zvukové pokyny") \
+  X(MENU_TONES, "Tóny") \
+  X(MENU_MORSE, "Morseovka") \
+  X(MENU_PI_SQUELCH, "PI squelch") \
   X(MENU_KEYPAD_TIMEOUT, "Čas zadání") \
   X(MENU_TOUCH, "Dotyk") \
   X(MENU_CALIBRATE_TOUCH, "Kalibrace dotyku") \

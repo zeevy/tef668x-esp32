@@ -64,6 +64,10 @@
   X(MENU_KEY_BEEPS, "Knappljud") \
   X(MENU_BAND_EDGE_BEEP, "Pip vid bandkant") \
   X(MENU_START_CHIME, "Startljud") \
+  X(MENU_AUDIO_CUES, "Ljudsignaler") \
+  X(MENU_TONES, "Toner") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "PI-brusspärr") \
   X(MENU_KEYPAD_TIMEOUT, "Inmatningstid") \
   X(MENU_CALIBRATE_TOUCH, "Kalibrera touch") \
   X(MENU_CLOCK_FROM_NETWORK, "Nätverkstid") \

@@ -63,6 +63,10 @@
   X(MENU_KEY_BEEPS, "Tastelyd") \
   X(MENU_BAND_EDGE_BEEP, "Pip ved båndkant") \
   X(MENU_START_CHIME, "Oppstartslyd") \
+  X(MENU_AUDIO_CUES, "Lydsignaler") \
+  X(MENU_TONES, "Toner") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "PI-squelch") \
   X(MENU_KEYPAD_TIMEOUT, "Tastaturtid") \
   X(MENU_TOUCH, "Berøring") \
   X(MENU_CALIBRATE_TOUCH, "Kalibrer berøring") \

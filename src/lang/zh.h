@@ -67,6 +67,10 @@
   X(MENU_KEY_BEEPS, "按键音") \
   X(MENU_BAND_EDGE_BEEP, "边界提示音") \
   X(MENU_START_CHIME, "开机提示音") \
+  X(MENU_AUDIO_CUES, "声音提示") \
+  X(MENU_TONES, "音调") \
+  X(MENU_MORSE, "摩尔斯") \
+  X(MENU_PI_SQUELCH, "PI静噪") \
   X(MENU_KEYPAD_TIMEOUT, "键盘超时") \
   X(MENU_TOUCH, "触摸") \
   X(MENU_CALIBRATE_TOUCH, "触摸校准") \

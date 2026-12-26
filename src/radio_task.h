@@ -19,6 +19,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "core/cue.h"
 #include "core/dx_sweep.h"
 #include "core/memory.h"
 #include "core/radio.h"
@@ -325,6 +326,14 @@ bool radioSeek(bool up);
 bool radioBeep(uint16_t ms);
 
 bool radioBeepAt(uint16_t ms, uint16_t hz, uint16_t hz2);
+
+/* Play an audio cue, in place of whatever tone is playing. A cue with no
+ * tones stops it. Safe from any task. */
+bool radioPlayCue(const Cue *cue);
+
+/* Whether a preset stays silent until its own station's PI is heard. Safe
+ * from any task. */
+void radioSetPiSquelch(bool on);
 
 /*
  * How long the audio ramps down before it is cut, in milliseconds.

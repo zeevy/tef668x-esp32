@@ -10,6 +10,7 @@
 #include "core/radio.h"
 #include "core/seek.h"
 #include "core/squelch.h"
+#include "cue_task.h"
 #include "drivers/display.h"
 #include "drivers/settings_nvs.h"
 #include "dx_task.h"
@@ -133,6 +134,7 @@ void settingsApplyRadio(const Settings *s) {
 
   radioSetSoftMuteMs(s->softMuteMs);
   radioSetEdgeBeep(s->beepEdge != 0);
+  radioSetPiSquelch(s->piSquelch != 0);
   radioSetSquelchFloor(s->fmSquelchFloor);
   radioSetRdsEnabled(s->rdsEnabled != 0);
   /* The volume AGC. A target of zero switches it off, so this one call is
@@ -174,6 +176,7 @@ void settingsApplyInput(const Settings *s) {
     return;
   }
   inputSetBeeps((BeepMode)s->beepKey);
+  cueTaskSetMode(s->audioCues);
   inputSetTouch(s->touchOff == 0);
   inputSetTouchUpsideDown(s->displayRotation == 180);
   inputSetKeypadTimeout(s->keypadTimeoutS);

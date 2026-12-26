@@ -37,7 +37,7 @@ extern "C" {
  * version left keeps the version, since that firmware reads the byte as
  * padding.
  */
-#define SETTINGS_VERSION 33
+#define SETTINGS_VERSION 34
 
 /* Room for a 32 character SSID and its terminator. */
 #define SETTINGS_SSID_LEN 33
@@ -470,6 +470,14 @@ typedef struct {
    * menu or the bandwidth page stays up with no key, knob or touch before
    * it goes back to the radio screen. */
   uint8_t menuTimeoutS;
+
+  /* Version 34. */
+  /* Nonzero keeps a preset silent until its own station's PI is heard. 0,
+   * the default, is off. */
+  uint8_t piSquelch;
+  /* Sounds that tell what the radio did, for using it without looking. See
+   * CueMode. Off by default. */
+  uint8_t audioCues;
 } Settings;
 
 /* Keypad Timeout's limits and the value a new radio starts with. Five

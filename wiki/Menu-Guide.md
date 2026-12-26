@@ -99,6 +99,7 @@ See [Sound and Bandwidth](Sound-and-Bandwidth.md).
 | Noise Blanker | Off, 50 to 150 % in steps of 5 | Off | Blanks short bursts of noise |
 | iMS | Off, On | Off | Multipath suppression |
 | Equalizer | Off, On | Off | The channel equaliser |
+| PI Squelch | Off, On | Off | In MEM mode, a preset stays silent until its own station is heard. See [PI squelch](Presets-and-Station-Scan.md#pi-squelch) |
 | RDS > RDS Decoder | Off, On | On | Reads RDS |
 | RDS > RDS Region | Europe, North America | Europe | North America uses RBDS programme types and call letters. See [RDS](RDS.md#settings) |
 
@@ -182,6 +183,7 @@ See [First Start and Wi-Fi](First-Start-and-Wi-Fi.md). All but Network Time act 
 | Key Beeps | Off, Keypad Only, Short & Long Press, Every Press | Off | When the radio beeps for a key |
 | Band Edge Beep | Off, On | Off | Beeps when the knob steps over a band edge |
 | Startup Chime | Off, On | On | A tone at start, once the tuner is ready. **After restart** |
+| Audio Cues | Off, Tones, Morse | Off | Sounds for using the radio without looking. See [Audio cues](Controls.md#audio-cues) |
 | Keypad Timeout | 5 s to 60 s in steps of 5 s | 20 s | How long a number part typed on the keys or the [frequency keypad](Touch-Screen.md#the-frequency-keypad) waits for the next key. Then the number is dropped and the keypad closes |
 | Menu Timeout | 10 s to 120 s in steps of 10 s | 60 s | How long the menu or the bandwidth page stays up with no key, knob or touch. Then it goes back to the radio screen, and a value still being changed is put back |
 | Touch | Off, On | On | Whether the radio reads the touch screen. Off leaves it alone, for a screen that touches itself; only the calibration screen still reads it. The [recovery screen](Recovery-Screen.md) has the same switch |

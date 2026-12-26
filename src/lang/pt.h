@@ -65,6 +65,10 @@
   X(MENU_KEY_BEEPS, "Bip das teclas") \
   X(MENU_BAND_EDGE_BEEP, "Bip no fim da banda") \
   X(MENU_START_CHIME, "Som ao ligar") \
+  X(MENU_AUDIO_CUES, "Avisos sonoros") \
+  X(MENU_TONES, "Tons") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "Silenciador PI") \
   X(MENU_KEYPAD_TIMEOUT, "Espera do teclado") \
   X(MENU_TOUCH, "Toque") \
   X(MENU_CALIBRATE_TOUCH, "Calibrar toque") \

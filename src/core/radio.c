@@ -727,6 +727,7 @@ RadioError radioApply(RadioSettings *settings, const BandPlanConfig *plan,
       }
       return RADIO_OK;
 
+    case RADIO_CUE:
     case RADIO_BEEP:
       /* Nothing to apply, the same as a seek. A tone is something the radio
        * does for a moment, not a state this struct can hold. */

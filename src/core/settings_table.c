@@ -7,6 +7,7 @@
 #include "backlight.h"
 #include "band_plan.h"
 #include "battery.h"
+#include "cue_watch.h"
 #include "dx_scan.h"
 #include "input.h"
 #include "memory.h"
@@ -38,6 +39,8 @@ static const SettingRow kRows[] = {
     ROW("smu", softMuteMs, 0, 500, NOW),
     ROW("bpk", beepKey, 0, BEEP_MODE_COUNT - 1, NOW),
     ROW("bpe", beepEdge, 0, 1, NOW),
+    ROW("psq", piSquelch, 0, 1, NOW),
+    ROW("cue", audioCues, 0, CUES_MODE_COUNT - 1, NOW),
     ROW("bps", beepStart, 0, 1, AT_START),
     ROW("sqf", fmSquelchFloor, 0, SQUELCH_FM_LEVEL_FLOOR_MAX_DBUV, NOW),
     ROW("blt", backlightPercent, BACKLIGHT_MIN_AWAKE, 100, NOW),

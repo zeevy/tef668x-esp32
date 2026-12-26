@@ -39,6 +39,15 @@ If the preset was moved or cleared on the web page while its card was open, **Tu
 
 The keypad always types a frequency, never a preset number.
 
+## PI squelch
+
+Switch it on at **FM Reception > PI Squelch**. Then in MEM mode, a preset is silent until the radio hears that station's own ID (the RDS PI). Another station on the same frequency stays silent too.
+
+- It works only on FM, in MEM mode, with the RDS decoder on.
+- A preset with no PI stored plays as usual. A preset learns its PI when it is saved while the radio is on that station.
+- The sound returns once the ID is heard, usually in under a second, longer on a weak station. It stops again when the ID changes, or when RDS is lost for 3 seconds.
+- While it holds the sound back, the volume in the volume tile turns grey.
+
 ## Saving and changing presets
 
 Presets cannot be renamed on the radio itself; a preset can be cleared from its card, above. They are written in five ways:

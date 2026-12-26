@@ -64,6 +64,10 @@
   X(MENU_KEY_BEEPS, "Tastentöne") \
   X(MENU_BAND_EDGE_BEEP, "Bandende-Ton") \
   X(MENU_START_CHIME, "Startton") \
+  X(MENU_AUDIO_CUES, "Hörsignale") \
+  X(MENU_TONES, "Töne") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "PI-Squelch") \
   X(MENU_KEYPAD_TIMEOUT, "Eingabezeit") \
   X(MENU_CALIBRATE_TOUCH, "Touch kalibrieren") \
   X(MENU_CLOCK_FROM_NETWORK, "Netzwerkzeit") \

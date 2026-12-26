@@ -61,6 +61,10 @@
   X(MENU_KEY_BEEPS, "Toetsgeluid") \
   X(MENU_BAND_EDGE_BEEP, "Piep op bandeinde") \
   X(MENU_START_CHIME, "Startgeluid") \
+  X(MENU_AUDIO_CUES, "Geluidssignalen") \
+  X(MENU_TONES, "Tonen") \
+  X(MENU_MORSE, "Morse") \
+  X(MENU_PI_SQUELCH, "PI-squelch") \
   X(MENU_KEYPAD_TIMEOUT, "Time-out toetsen") \
   X(MENU_CALIBRATE_TOUCH, "Touch kalibreren") \
   X(MENU_CLOCK_FROM_NETWORK, "Netwerktijd") \

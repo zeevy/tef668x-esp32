@@ -21,6 +21,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "core/cue_watch.h"
 
 #include "core/band_plan.h"
 #include "core/settings.h"
@@ -88,6 +89,9 @@ void menuTaskPage(int dir);
  * while it is shut.
  */
 uint32_t menuTaskPlace(void);
+
+/* Fill the menu part of `v`, for the audio cues. Loop task only. */
+void menuTaskCueView(CueView *v);
 
 /*
  * Open the menu straight on Audio > Squelch > Squelch Mode with its edit

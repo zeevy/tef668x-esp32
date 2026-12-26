@@ -5,6 +5,7 @@
 #include "band_scan_task.h"
 #include "core/agc.h"
 #include "core/auto_off.h"
+#include "core/pi_squelch.h"
 #include "core/radio_round.h"
 #include "core/signal.h"
 #include "memory_store.h"
@@ -317,17 +318,42 @@ static RadioLive sLive;
  */
 static SeekWalk sSeek;
 
-/* ------------------------------------------------------------- the beep --
+/* ------------------------------------------------------- beeps and cues --
  *
- * The tone is started when the command arrives and stopped once it has run
- * long enough. Started and stopped rather than held with a delay, so a beep
- * does not stall the queue or a seek walking the band.
+ * A beep and an audio cue are both a `Cue`: tones and the gaps between them.
+ * It begins when its command arrives and the round loop moves it on, so it
+ * never stalls the queue or a seek walking the band.
  */
-static uint32_t sBeepUntilMs = 0;
+static Cue sCue;
+static uint32_t sCueFromMs = 0;
 static bool sBeeping = false;
 static bool sToneOn = false;
-static uint16_t sBeepHz = 2000;
-static uint16_t sBeepHz2 = 2000;
+static uint16_t sToneHz = 0; /* What sounds, 0 in a gap. */
+static uint16_t sBeepHz2 = 0;
+static Cue sCuePosted; /* Under sLock, from radioPlayCue. */
+
+/* The preset squelch. See core/pi_squelch. */
+static PiSquelch sPiSquelch;
+static bool sPiShut = false;
+static std::atomic<bool> sPiSquelchOn{false};
+
+/* Whether a squelch of either kind wants the audio shut. */
+static bool squelchShuts(void) {
+  return !sSquelch.open || sPiShut;
+}
+
+/* The same, less the time a tone is playing: a tone nobody can hear because
+ * the station is squelched would be no use to the person who asked for it. */
+static bool audioShut(void) {
+  return squelchShuts() && !sBeeping;
+}
+
+static void startCue(void) {
+  sCueFromMs = millis();
+  /* An empty cue is a call for silence, so a tone still sounding is stopped
+   * by the next round. */
+  sBeeping = sCue.count != 0 || sToneOn;
+}
 
 /*
  * Set on the way to a reboot, and cleared again if that reboot is called
@@ -417,6 +443,8 @@ static std::atomic<bool> sStopped{false};
 #define RADIO_BEEP_HZ 2000
 /* How loud, in tenths of a dB below full scale. */
 #define RADIO_BEEP_AMPLITUDE (-50)
+/* The generator's level in the gaps of a cue, -60 dB, which is silence. */
+#define RADIO_GAP_AMPLITUDE (-600)
 /* How long a beep lasts. The reference firmware's figure. */
 #define RADIO_BEEP_MS 50
 
@@ -650,7 +678,7 @@ static bool publish(const RadioRound *r) {
   sSnapshot.seekFromKHz = sSeek.walking ? sSeek.fromKHz : 0;
   sSnapshot.beeping = sBeeping;
   sSnapshot.seekFound = sSeek.found;
-  sSnapshot.squelchOpen = sSquelch.open;
+  sSnapshot.squelchOpen = !squelchShuts();
   sSnapshot.squelchThresholdTenths = sLive.squelchThresholdTenths;
   sSnapshot.memorySlot = (int16_t)sMemorySlot;
   sSnapshot.sequence++;
@@ -983,6 +1011,23 @@ static bool rdsRunning(const RadioRound *r) {
          !sSeek.walking && !sHushed;
 }
 
+/* The preset squelch for the dial as it is wanted. Only while the knob steps
+ * through presets on FM with RDS read, and never in DX mode. */
+static void pollPiSquelch(const RadioRound *r) {
+  const RadioSettings *w = &r->wanted;
+  const bool active = sPiSquelchOn.load() && sRdsEnabled &&
+                      w->tuneMode == TUNE_MODE_MEMORY &&
+                      bandModulation(w->band) == MODULATION_FM &&
+                      w->dxBandwidthKHz == 0 && !sSeek.walking && !r->scanning;
+  const uint16_t want =
+      active ? memoryStorePi(memoryStoreSlotFor(sChosenSlot, sMemorySlot,
+                                                (uint8_t)w->band, w->freqKHz))
+             : 0;
+  sPiShut =
+      piSquelchShut(&sPiSquelch, active, want, w->freqKHz, sRds.info.hasPi,
+                    sRds.info.pi, sRds.info.synchronised, millis());
+}
+
 /* The decoder switched off since the last round. Taken and cleared in one
  * step, so a switch-off that lands between a read and a clear is not lost. */
 static void roundRdsForget(const RadioRound *r) {
@@ -1122,8 +1167,9 @@ static RadioError takeCommand(RadioRound *r, const QueueItem *item) {
     const bool wrapped =
         item->steps > 0 ? r->wanted.freqKHz < was : r->wanted.freqKHz > was;
     if (wrapped) {
-      sBeepUntilMs = millis() + RADIO_BEEP_MS;
-      sBeeping = true;
+      cueTone(&sCue, RADIO_BEEP_MS, RADIO_BEEP_HZ);
+      sBeepHz2 = 0;
+      startCue();
     }
   }
   return result;
@@ -1134,14 +1180,19 @@ static RadioError takeCommand(RadioRound *r, const QueueItem *item) {
  * dealt with it, and a refusal is dealing with it. */
 static RadioError take(RadioRound *r, const QueueItem *item) {
   if (item->kind == RADIO_BEEP) {
-    /* Started here and stopped below once it has run long enough, so a tone
-     * never stalls the queue or a seek walking the band. */
     if (item->beepMs != 0) {
-      sBeepUntilMs = millis() + item->beepMs;
-      sBeepHz = item->beepHz;
+      cueTone(&sCue, item->beepMs, item->beepHz);
       sBeepHz2 = item->beepHz2;
-      sBeeping = true;
+      startCue();
     }
+    return RADIO_OK;
+  }
+  if (item->kind == RADIO_CUE) {
+    xSemaphoreTake(sLock, portMAX_DELAY);
+    sCue = sCuePosted;
+    xSemaphoreGive(sLock);
+    sBeepHz2 = 0;
+    startCue();
     return RADIO_OK;
   }
   if (item->kind == RADIO_SEEK) {
@@ -1288,7 +1339,8 @@ static void roundHear(RadioRound *r) {
   /* Muted while the dial is moving, or a seek is a second of every station
    * and every patch of noise between them. The mute comes off when it
    * stops, including when it stops empty handed. */
-  const bool hushWanted = r->wanted.muted || !sSquelch.open || sSeek.walking ||
+  pollPiSquelch(r);
+  const bool hushWanted = r->wanted.muted || audioShut() || sSeek.walking ||
                           r->scanning || r->filterMoving;
 
   /* Going quiet is a ramp, not a step. The mute itself is held back until
@@ -1306,7 +1358,9 @@ static void roundHear(RadioRound *r) {
       sDuckFromMs = millis();
       sDuckFromDb = sLastPushedVolume;
     } else if (!hushWanted) {
-      if (sLastPushedMute || sDucking) {
+      /* Not when a tone is what lifts a squelch: a ramp up from silence
+       * would swallow the start of it. */
+      if ((sLastPushedMute && !(sBeeping && squelchShuts())) || sDucking) {
         /* Coming back. The fade up takes it from silence to the target over
          * the same length, so unmuting is a ramp as well rather than a step
          * from nothing to full. */
@@ -1530,8 +1584,10 @@ static void roundPush(RadioRound *r) {
   r->settings = r->wanted;
 }
 
-/* The tone, started when the command arrived and stopped here. Checked every
- * round rather than waited out, so it never holds the queue.
+/* The tone or gap the cue is at, sent when it changes. Checked every round
+ * rather than waited out, so it never holds the queue. In a gap the generator
+ * stays selected at its lowest level, so the station does not break in between
+ * the parts of one cue.
  *
  * Not while hushed. The shutdown owns the bus from then on, and a tone is the
  * one thing here that would be heard. */
@@ -1539,12 +1595,27 @@ static void roundTone(RadioRound *r) {
   if (!sBeeping || sHushed) {
     return;
   }
-  if (!sToneOn) {
-    sToneOn = tef668xTone(true, RADIO_BEEP_AMPLITUDE, sBeepHz, sBeepHz2) ==
-              TEF668X_OK;
-  }
-  if ((int32_t)(millis() - sBeepUntilMs) < 0) {
+  uint16_t hz = 0;
+  const CuePart part = cueAt(&sCue, millis() - sCueFromMs, &hz);
+  if (part != CUE_DONE) {
+    const uint16_t want = part == CUE_TONE ? hz : 0;
+    if (!sToneOn || want != sToneHz) {
+      const uint16_t first = want != 0 ? want : RADIO_BEEP_HZ;
+      const uint16_t second = want != 0 && sBeepHz2 != 0 ? sBeepHz2 : first;
+      if (tef668xTone(true,
+                      want != 0 ? RADIO_BEEP_AMPLITUDE : RADIO_GAP_AMPLITUDE,
+                      first, second) == TEF668X_OK) {
+        sToneOn = true;
+        sToneHz = want;
+      }
+    }
     return;
+  }
+  /* A squelch the tone lifted goes back first, or the noise it holds off
+   * would sound until the next round. */
+  if (squelchShuts() && !sLastPushedMute &&
+      tef668xSetMute(true) == TEF668X_OK) {
+    sLastPushedMute = true;
   }
   /* Tried again next round if it fails. Turning the tone off is also what
    * puts the audio path back on the tuner, so giving up on it would leave
@@ -1789,7 +1860,7 @@ static void pollSquelchMute(RadioRound *r) {
    * seek sweeping past a strong station would open the squelch and blare
    * that channel until the next round re-muted it. */
   const bool wantMuted =
-      r->settings.muted || !sSquelch.open || sSeek.walking || r->scanning;
+      r->settings.muted || audioShut() || sSeek.walking || r->scanning;
   if (wantMuted == sLastPushedMute || sHushed) {
     return;
   }
@@ -1847,7 +1918,7 @@ static void roundPoll(RadioRound *r) {
    * listening to, and they would drive the hold and the hysteresis on noise.
    * The squelch's average is started again by the retune that ends either
    * one. */
-  const bool wasOpen = sSquelch.open;
+  const bool wasShut = squelchShuts();
   if (r->haveLive && !sSeek.walking && !r->scanning) {
     SquelchReading reading;
     reading.valid = r->qualityOk;
@@ -1882,12 +1953,13 @@ static void roundPoll(RadioRound *r) {
     agcRead.noiseTenths = q->usnTenths;
     agcRead.fm = fm;
     agcRead.listening = !r->settings.muted && !sSeek.walking && !r->scanning &&
-                        !sHushed && sSquelch.open;
+                        !sHushed && !squelchShuts();
     agcRead.fresh = true;
     agcUpdate(&sAgc, &r->live.agc, &agcRead);
   }
 
-  if (sSquelch.open != wasOpen) {
+  pollPiSquelch(r);
+  if (squelchShuts() != wasShut) {
     pollSquelchMute(r);
   }
 
@@ -2105,6 +2177,8 @@ bool radioTaskStart(const Settings *settings, const BandPlanConfig *plan,
   memset(&sSeek, 0, sizeof(sSeek));
   sBeeping = false;
   sToneOn = false;
+  sPiShut = false;
+  memset(&sPiSquelch, 0, sizeof(sPiSquelch));
   sDucking = false;
   seekDefaults(&sLive.seek);
   if (settings != NULL) {
@@ -2322,6 +2396,24 @@ void radioSetSquelchFloor(uint8_t dbuv) {
   int16_t tenths = dbuv == 0 ? SQUELCH_LEVEL_FLOOR_OFF : (int16_t)(dbuv * 10);
   CallerLock lock;
   sLive.squelch.fmLevelFloorTenths = tenths;
+}
+
+bool radioPlayCue(const Cue *cue) {
+  if (cue == NULL) {
+    return true;
+  }
+  if (!lockFromCaller()) {
+    return false;
+  }
+  sCuePosted = *cue;
+  xSemaphoreGive(sLock);
+  RadioCommand cmd = {};
+  cmd.kind = RADIO_CUE;
+  return radioPost(&cmd);
+}
+
+void radioSetPiSquelch(bool on) {
+  sPiSquelchOn = on;
 }
 
 void radioSetEdgeBeep(bool on) {

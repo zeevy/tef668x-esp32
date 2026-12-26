@@ -67,6 +67,10 @@
   X(MENU_KEY_BEEPS, "Звук бутони") \
   X(MENU_BAND_EDGE_BEEP, "Звук край обхват") \
   X(MENU_START_CHIME, "Звук при старт") \
+  X(MENU_AUDIO_CUES, "Звукови сигнали") \
+  X(MENU_TONES, "Тонове") \
+  X(MENU_MORSE, "Морз") \
+  X(MENU_PI_SQUELCH, "PI шумоподтискане") \
   X(MENU_KEYPAD_TIMEOUT, "Изчакване цифри") \
   X(MENU_TOUCH, "Сензор") \
   X(MENU_CALIBRATE_TOUCH, "Калибриране") \
