@@ -530,6 +530,9 @@ typedef struct {
   bool rtHave[RDS_RT_LEN];
   bool rtFlag;     /* The A/B flag the current text came in under. */
   bool rtFlagSeen; /* False until the first text segment of a station. */
+  /* The text shown is being replaced under the same flag, so tag positions
+   * heard now belong to the one not yet whole. */
+  bool rtStale;
 
   /*
    * How the end of a text is found on a station that never marks one.

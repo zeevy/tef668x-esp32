@@ -205,6 +205,8 @@ static void handleApiSettingsGet(void) {
  * | `rrg` | 0 or 1 | at once | The RDS region: 0 Europe and the rest of the world, 1 North America, where the PI is read as call letters |
  * | `drt` | 0 or 1 | at once | Put the station's radio text in each log entry |
  * | `dwt` | 0 or 1 | at once | Watch the presets in DX mode's range |
+ * | `fip` | 0 or 1 | at once | The address: from the router, or fixed |
+ * | `ip`, `msk`, `gwy`, `dns` | such as `192.168.1.40`, or empty | at once | The fixed address, text like `tzo`. An empty `dns` means the gateway |
  * | `tzo` | `-12:00` to `+14:00` | at once | How far local time is from UTC, written `+05:30`. Not in the table: it is text, so it is read on its own |
  * | `tc0` to `tc8` | `#rrggbb` | at once if Custom is the active theme | The Custom slot's own nine colours, in the order ui/theme.h's Theme struct lists them. Not in the table either, for the same reason `tzo` is not |
  *
@@ -438,6 +440,9 @@ static void handleApiSettingsPost(void) {
   }
 
   /* After the network, since a new one drops the old address. */
+  if (sWeb->server.hasArg("fip")) {
+    pending.ipFixed = sWeb->server.arg("fip") == "1" ? 1 : 0;
+  }
   uint32_t *const kIpFields[4] = {&pending.ipAddress, &pending.ipMask,
                                   &pending.ipGateway, &pending.ipDns};
   for (int i = 0; i < 4; i++) {
@@ -477,7 +482,7 @@ static void handleApiSettingsPost(void) {
     return;
   }
   /* Read before the store, which makes `pending` the live settings. Any of
-   * the three can take the radio off the network this reply goes out on. */
+   * these can take the radio off the network this reply goes out on. */
   const bool hotspotMoved =
       pending.hotspot != sWeb->settings->hotspot ||
       pending.webEnabled != sWeb->settings->webEnabled ||

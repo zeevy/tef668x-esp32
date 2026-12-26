@@ -12,7 +12,7 @@ const PARTS = [
 
 export function IpForm({ stored, set, done }) {
   const [fixed, setFixed] = useState(!!stored.fip);
-  const [parts, setParts] = useState(() => Object.fromEntries(PARTS.map(([key]) => [key, stored[key] || (stored[`n${key}`] ?? '')])));
+  const [parts, setParts] = useState(() => Object.fromEntries(PARTS.map(([key]) => [key, (stored.fip && stored[key]) || stored[`n${key}`] || (stored[key] ?? '')])));
   async function save(e) {
     e.preventDefault();
     const fields = fixed ? { fip: 1, ...parts } : { fip: 0 };

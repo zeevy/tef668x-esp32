@@ -640,6 +640,7 @@ static void publishRt(Rds *rds) {
   }
   memcpy(rds->info.rt, text, (size_t)end + 1);
   rds->info.hasRt = true;
+  rds->rtStale = false;
   /* Tags heard before the text was whole name nothing until now. */
   rdsRtPlusKeepStationShort(rds);
 }
@@ -673,8 +674,8 @@ static void rtRestart(Rds *rds) {
 
 /* A character that differs from the one held at its place means the station
  * has moved to another text without toggling the flag. The pieces are
- * collected afresh, so old and new are never shown joined; the last whole
- * text stands until the new one is whole. */
+ * collected afresh, so the new ones are not laid over the old; a text already
+ * shown stands until a new one is whole. */
 static void rtCheckChanged(Rds *rds, const RdsRead *read, uint16_t b, bool cOk,
                            bool dOk) {
   const int segment = (int)(b & 0x000Fu);
@@ -692,6 +693,8 @@ static void rtCheckChanged(Rds *rds, const RdsRead *read, uint16_t b, bool cOk,
   }
   if (changed) {
     rtRestart(rds);
+    rds->rtStale = rds->info.hasRt;
+    rdsRtPlusTextChanged(rds);
   }
 }
 
@@ -706,6 +709,7 @@ static void feedRtFlag(Rds *rds, bool flag) {
     /* The new text may be a different length, so how far the last one went
      * says nothing about how far this one does. */
     rtRestart(rds);
+    rds->rtStale = false;
     rds->info.hasRt = false;
     rds->info.rt[0] = '\0';
     rdsRtPlusTextChanged(rds);

@@ -2531,6 +2531,26 @@ static void a_fixed_address_has_to_be_usable(void) {
   TEST_ASSERT_EQUAL_STRING("home", out.wifiSsid);
 }
 
+static void a_fixed_address_and_older_or_newer_blobs(void) {
+  /* Version 34 held nothing where the switch now sits. */
+  Settings s = withFixedAddress();
+  s.version = 34;
+  s.size = V33_SIZE;
+  Settings out;
+  TEST_ASSERT_TRUE(settingsFromBlob(&s, V33_SIZE, &out));
+  TEST_ASSERT_EQUAL_UINT8(0, out.ipFixed);
+
+  s = withFixedAddress();
+  uint8_t newer[V35_SIZE + 8];
+  memset(newer, 0, sizeof(newer));
+  s.version = SETTINGS_VERSION + 1;
+  s.size = (uint16_t)sizeof(newer);
+  memcpy(newer, &s, V35_SIZE);
+  TEST_ASSERT_TRUE(settingsFromBlob(newer, sizeof(newer), &out));
+  TEST_ASSERT_EQUAL_UINT8(1, out.ipFixed);
+  TEST_ASSERT_EQUAL_HEX32(0xC0A80128, out.ipAddress);
+}
+
 static void another_network_drops_the_fixed_address(void) {
   Settings s = withFixedAddress();
   TEST_ASSERT_TRUE(settingsSetWifi(&s, "home", "password2"));
@@ -2544,6 +2564,7 @@ int main(int, char **) {
   UNITY_BEGIN();
   RUN_TEST(a_fixed_address_has_to_be_usable);
   RUN_TEST(another_network_drops_the_fixed_address);
+  RUN_TEST(a_fixed_address_and_older_or_newer_blobs);
   RUN_TEST(defaults_are_valid_and_have_no_wifi);
   RUN_TEST(settings_survive_a_round_trip_through_bytes);
   RUN_TEST(a_blob_from_a_newer_firmware_is_read_up_to_the_known_fields);

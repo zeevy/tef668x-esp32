@@ -40,12 +40,6 @@ static void captureStationAddress(void) {
            ip[3]);
 }
 
-/*
- * Start the station and ask for the credentials to be tried.
- *
- * Returns once the request is in. Whether it worked is read off the link on a
- * later pass, which is what stops this file blocking the loop task.
- */
 /* The address wanted on the network, all 0 for the router to give one. */
 static void wantedIp(const Settings *settings, uint32_t out[4]) {
   const bool fixed = settings->ipFixed != 0;
@@ -75,6 +69,12 @@ void wifiAddressInUse(uint32_t out[4]) {
   out[3] = joined ? fromIp(WiFi.dnsIP()) : 0;
 }
 
+/*
+ * Start the station and ask for the credentials to be tried.
+ *
+ * Returns once the request is in. Whether it worked is read off the link on a
+ * later pass, which is what stops this file blocking the loop task.
+ */
 static void beginStation(const Settings *settings) {
   WiFi.persistent(false);
   /* Before the mode, which is when the framework gives the station its

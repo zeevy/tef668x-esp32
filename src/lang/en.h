@@ -135,7 +135,7 @@
   X(MENU_FMT_PC_CONNECTED, "%u connected", "Value of the PC Link row in Network Info: how many PCs are signed in") \
   X(MENU_WIFI, "Wi-Fi", "Menu row name, Connectivity group: On or Off for Wi-Fi at all") \
   X(MENU_WEB_ADDRESS, "Web Address", "Menu row name, Connectivity > Network Info, read only: the radio's name and port to type in a browser, or its address while the name is not announced") \
-  X(MENU_IP_ADDRESS, "IP Address", "Menu row name, Connectivity > Network Info, read only: the address the network gave the radio") \
+  X(MENU_IP_ADDRESS, "IP Address", "Menu row name: in Connectivity, how the address is got; in Network Info, read only, the address in use") \
   X(MENU_FMT_NAME_ADDRESS, "%s.local:%u", "Value of the Web Address row: the radio's name on the network and the web server's port") \
   X(MENU_WI_FI_NAME, "Wi-Fi Network", "Menu row name, Connectivity > Network Info, read only") \
   X(MENU_HOTSPOT_NAME, "Hotspot Name", "Menu row name, Connectivity > Network Info, read only, in place of Wi-Fi Network while the radio serves its hotspot") \
