@@ -56,6 +56,7 @@ A row is left out when the radio has its key: **Bandwidth** on a radio with the 
 | Log Current Station | Writes the station to the station log |
 | Save Current Station | Saves the station on the dial as a preset, in the lowest free slot, with its RDS name. The radio screen says `Saved as P10`. A station that is a preset already shows `Already P05`, a full list `Every slot is taken`, and a frequency the band plan puts on another band `Not on the band plan`. See [Presets](Presets-and-Station-Scan.md#saving-and-changing-presets) |
 | Sleep | The radio fades and sleeps until the knob is pressed. See [Sleep and Auto Off](Sleep-and-Auto-Off.md) |
+| Lock Keys | Locks the keys, the knob and the touch screen until the tuning knob is held for 2 seconds. See [Key lock](Controls.md#key-lock) |
 
 ## Stations
 

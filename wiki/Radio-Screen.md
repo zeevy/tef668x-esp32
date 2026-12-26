@@ -24,6 +24,7 @@ From top to bottom:
 | PC mark | A laptop in green, left of the Wi-Fi mark, while a PC is connected over the [PC Link](PC-Tools.md) |
 | Battery | Hidden on a new radio. Display > Battery set to `Percent` shows a filled shape, and `Volts` the same shape with the voltage after it. It turns to the theme's fault colour, red in Nightwatch, at 20 % or less |
 | Sleep mark | A person in bed, only while Auto Off is on. It turns amber in the last 5 minutes |
+| Lock mark | A lock in the same place, while the keys are locked. In the last 5 minutes before Auto Off the sleep mark shows there instead. See [Key lock](Controls.md#key-lock) |
 | Clock | `HH:MM`, at the far right. It is hidden until the radio has the time from the network |
 
 ## 2. Frequency panel

@@ -131,6 +131,18 @@ Hold BW to open it. It shows a tile for each filter width of the band, and on FM
 
 With no input for 60 seconds, or the Menu Timeout time, the page closes. It also closes if the band changes.
 
+## Key lock
+
+Lock the keys when you carry the radio, so a bag cannot press them. Pick **Go To > Lock Keys** in the menu. A lock shows at the top of the screen. The menu does not show it.
+
+While the keys are locked:
+
+- the tuning knob's turns, BAND, BW, MODE, the keypad, ENTER and the touch screen do nothing
+- the volume knob still works
+- the web page and the API still work, apart from `POST /api/key` and `POST /api/touch`
+
+Hold the tuning knob for 2 seconds to unlock. A restart or a wake from sleep also unlocks.
+
 ## The volume knob
 
 The volume knob goes from -60 dB, the quietest the tuner takes, to 0 dB. The first tenth of the travel covers -60 to -30 dB, and the rest covers -30 to 0 dB, where most listening happens.

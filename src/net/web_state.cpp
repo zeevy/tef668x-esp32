@@ -725,6 +725,8 @@ static void appendInputState(String &out) {
   out += jsonEscape(in.lastEvent);
   out += F("\",\"lms\":");
   out += String(in.lastEventMs);
+  out += F(",\"lck\":");
+  out += inputKeyLocked() ? F("true") : F("false");
   out += F(",\"typ\":\"");
   out += jsonEscape(in.typed);
   out += F("\",\"lns\":");

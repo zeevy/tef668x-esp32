@@ -237,4 +237,13 @@ InputLogResult inputWriteLogEntry(void);
  */
 void inputNextBand(void);
 
+/*
+ * Lock or unlock the keys. Locked, the knob's turn, the panel buttons, the
+ * keypad, ENTER and the touch screen do nothing, and only a long hold of the
+ * tuning knob, or this call, unlocks them. The volume knob still works. Never
+ * stored, so a restart unlocks. Loop task only.
+ */
+void inputSetKeyLock(bool on);
+bool inputKeyLocked(void);
+
 #endif /* INPUT_TASK_H */

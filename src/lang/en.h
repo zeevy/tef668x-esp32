@@ -236,6 +236,7 @@
   X(MENU_NOTE_NO_LOG, "Nothing logged yet", "Menu, note after pressing the Station Log row while the log is empty") \
   X(MENU_NOTE_PRESETS_FULL, "Every slot is taken", "Menu, note on the Save Current Station row when all 99 preset slots hold a station") \
   X(MENU_GO_TO_SLEEP, "Sleep", "Menu row name, Go To group: the radio fades and sleeps until the knob is pressed") \
+  X(MENU_GO_TO_LOCK, "Lock Keys", "Menu row name, Go To group: locks the keys until the knob is held") \
   X(MENU_STATIONS, "Stations", "Menu group name: the presets, the station scans and the station log") \
   X(MENU_MEMORY, "Presets", "Sub-group name, Stations > Presets, also its title when open") \
   X(MENU_AUDIO, "Audio", "Menu group name") \

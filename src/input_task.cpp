@@ -1,5 +1,7 @@
 /* Implementation of the input layer. */
 #include "input_task.h"
+
+#include "core/key_lock.h"
 #include "debug_log.h"
 
 #include "band_scan_task.h"
@@ -164,6 +166,10 @@ typedef struct {
 #endif
 } ApiInput;
 static ApiInput sApi;
+/* The key lock, and whether the knob was down at the last look while on. */
+static KeyLock sLock;
+static bool sLockKnobWas = false;
+
 /* While one is handled, so its note says where it came from. */
 static bool sFromApi = false;
 
@@ -207,7 +213,7 @@ static bool panelIsDimmed(void) {
 static bool touchIgnored(void) {
   return screenTaskBacklightState(NULL) || screenTaskSleepShowing() ||
          screenTaskBootShowing() || screenTaskUpdateHolding() ||
-         radioSweepBusy();
+         radioSweepBusy() || keyLockOn(&sLock);
 }
 #endif
 
@@ -1681,6 +1687,9 @@ static const ScreenInput *screenInput(bool *dxUnder) {
 
 /* A turn of the knob, from the knob itself or from POST /api/key. */
 static void onTurn(int32_t clicks, uint32_t nowMs) {
+  if (keyLockOn(&sLock)) {
+    return;
+  }
   sActivity++;
   if (stopScanFirst()) {
     return;
@@ -1737,6 +1746,9 @@ static void pollEncoder(uint32_t nowMs) {
 /* A press of a panel button, from the button itself or from POST /api/key.
  * `wasTyping` is whether a number was being typed before this press. */
 static void onButton(PanelButton which, ButtonEvent event, bool wasTyping) {
+  if (keyLockOn(&sLock)) {
+    return;
+  }
   sActivity++;
   /* A long press only, and longer than a keypad tick so the two are told
    * apart by ear. A short press needs nothing: the band changes, the filter
@@ -1814,6 +1826,33 @@ static void onButton(PanelButton which, ButtonEvent event, bool wasTyping) {
   notedMenuShut(wasMenu);
 }
 
+/*
+ * The knob's button while the keys are locked. Its press counts as somebody
+ * at the radio, which lights a dimmed panel so the lock mark can be read.
+ * No locked key, turn or touch counts, so a bag neither keeps the panel lit
+ * nor holds off Auto Off; the volume knob still counts, as it still works. A press held here is spent: letting go after the lock opens
+ * does nothing.
+ */
+static void lockedKnob(uint32_t nowMs) {
+  Button *knob = &sButtons[PANEL_BUTTON_ENCODER];
+  const bool down = knob->level;
+  if (down && !sLockKnobWas) {
+    sActivity++;
+  }
+  sLockKnobWas = down;
+  if (down) {
+    knob->handled = true;
+  }
+  if (keyLockFeed(&sLock, down, nowMs)) {
+    sActivity++;
+    uiSetKeyLockMark(false);
+    note("keys unlocked");
+    if (sBeepMode >= BEEP_KEYS_AND_LONG) {
+      radioBeep(BEEP_LONG_MS);
+    }
+  }
+}
+
 static void pollButtons(uint32_t nowMs) {
   /*
    * Read once, before any button below can act on it. Checking it fresh
@@ -1829,6 +1868,10 @@ static void pollButtons(uint32_t nowMs) {
     PanelButton which = (PanelButton)i;
     ButtonEvent event =
         buttonFeed(&sButtons[i], encoderButtonDown(which), nowMs);
+    if (which == PANEL_BUTTON_ENCODER && keyLockOn(&sLock)) {
+      lockedKnob(nowMs);
+      continue;
+    }
     if (event == BUTTON_NONE) {
       continue;
     }
@@ -1991,6 +2034,9 @@ void inputNextBand(void) {
 
 /* ENTER's tap or hold, from the keypad or from POST /api/key. */
 static void onEnter(ButtonEvent enterEvent, uint32_t nowMs) {
+  if (keyLockOn(&sLock)) {
+    return;
+  }
   sActivity++;
   if ((enterEvent == BUTTON_SHORT && sBeepMode >= BEEP_KEYS) ||
       (enterEvent == BUTTON_LONG && sBeepMode >= BEEP_KEYS_AND_LONG)) {
@@ -2012,6 +2058,9 @@ static void onEnter(ButtonEvent enterEvent, uint32_t nowMs) {
 
 /* A digit or the DX key, from the keypad or from POST /api/key. */
 static void onKey(int8_t key, uint32_t nowMs) {
+  if (keyLockOn(&sLock)) {
+    return;
+  }
   sActivity++;
   if (sBeepMode >= BEEP_KEYS) {
     /* Every key, including the ones that go on to be refused. The beep says
@@ -2237,6 +2286,23 @@ bool inputPotCalibrating(uint16_t *rawMin, uint16_t *rawMax) {
     *rawMax = sCal.rawMax;
   }
   return sCal.active;
+}
+
+void inputSetKeyLock(bool on) {
+  if (on) {
+    cancelTyping();
+    screenTaskKeypadClose();
+    /* A finger must not go on calibrating a locked screen. */
+    screenTaskTouchCalClose();
+  }
+  keyLockSet(&sLock, on);
+  uiSetKeyLockMark(on);
+  sLockKnobWas = sButtons[PANEL_BUTTON_ENCODER].level;
+  note(on ? "keys locked" : "keys unlocked");
+}
+
+bool inputKeyLocked(void) {
+  return keyLockOn(&sLock);
 }
 
 uint32_t inputActivity(void) {

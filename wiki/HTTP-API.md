@@ -60,7 +60,7 @@ Most answers are one line of plain text, ending in a newline. The status code sa
 | 400 | Refused, and the line says why, for example `That is not a band. Use one of LW MW SW OIRT FM.` |
 | 403 | Not signed in: `Enter the access PIN first.` |
 | 404 | Under `/api/`, no such route or the wrong method: `Nothing on the API answers this. Check the path, and whether it takes GET or POST.` Also an empty preset or a catch no longer in the list. Any other unknown path, such as `/radio` from an older firmware, is sent to `/`, the web page |
-| 409 | Not now. For a key or a touch: `The last key sent has not been handled yet. Send again.` For a touch also when Touch is Off, the screen is dark or held by another screen, the calibration screen is open, or a finger could not make that gesture there |
+| 409 | Not now. For a key or a touch: `The last key sent has not been handled yet. Send again.` For a key or a touch also while the keys are locked. For a touch also when Touch is Off, the screen is dark or held by another screen, the calibration screen is open, or a finger could not make that gesture there |
 | 413 | A form or text body over 16384 bytes. A firmware upload is not limited by this |
 | 429 | Too many wrong PINs |
 | 500 | It could not be stored |
@@ -138,6 +138,7 @@ The `inp` object:
 | `pad` | True when the keypad chip answered at start up |
 | `clk`, `prs` | Knob clicks, and key and button events, since start |
 | `lst`, `lms` | The last event in words, such as `BAND long`, and when it was, in ms since start (0 for never) |
+| `lck` | The keys are locked |
 | `typ` | Digits typed and not yet entered |
 | `lns` | The keypad's sixteen raw lines, a 0 bit for each key held. 65535 until they have been read |
 | `pot`, `pdb` | The volume knob's reading, 0 to 4095, and the volume in dB that reading gives |
@@ -357,6 +358,8 @@ That is not a squelch mode. Use off, auto or manual.         [400, mod=foo]
 
 ## Keys
 
+`POST /api/lock` with `on=1` locks the radio's keys, knob and touch screen, and `on=0` unlocks them. It needs the PIN. It answers `keys locked` or `keys unlocked`. While locked, `POST /api/key` and `POST /api/touch` answer 409. `inp.lck` in `GET /api/state` says whether the keys are locked.
+
 `POST /api/key` presses a control as a person would. It needs the PIN.
 
 | Field | Values |
@@ -396,7 +399,7 @@ $ curl -s -b jar -d x=160 -d y=120 -d g=poke $R/api/touch
 Give g, one of tap hold swipe-left swipe-right swipe-up swipe-down drag.   [400]
 ```
 
-It waits in the same one place as a key, so it gets 409 while a key or a touch sent before it is still waiting. It also gets 409, with the reason, wherever a finger on the screen would do nothing: with Controls > Touch Off; while the screen is dark, starting up, going to sleep or held by an update; while the calibration screen is open; and for a gesture a finger could not make there: a drag that starts off the scale or moves 16 pixels or less, which a finger makes a tap, or a swipe that starts on the scale, which a finger makes a drag. `inp.lst` in `/api/state` then says what it did: `api touch tap` and the like, or `api DX scan stopped` or `api typed number cleared` when that is all it did. It is not counted in `ges`, which counts what the screen itself felt.
+It waits in the same one place as a key, so it gets 409 while a key or a touch sent before it is still waiting. It also gets 409, with the reason, wherever a finger on the screen would do nothing: with Controls > Touch Off; while the keys are locked; while the screen is dark, starting up, going to sleep or held by an update; while the calibration screen is open; and for a gesture a finger could not make there: a drag that starts off the scale or moves 16 pixels or less, which a finger makes a tap, or a swipe that starts on the scale, which a finger makes a drag. `inp.lst` in `/api/state` then says what it did: `api touch tap` and the like, or `api DX scan stopped` or `api typed number cleared` when that is all it did. It is not counted in `ges`, which counts what the screen itself felt.
 
 ## Presets
 

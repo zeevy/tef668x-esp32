@@ -109,6 +109,35 @@ static void handleApiScreenGet(void) {
   uiReadPanel(sendText, sendBox, &out);
 }
 
+/* A key, a turn or a touch sent while the keys are locked would be dropped,
+ * so it is refused and said so. */
+static bool refusedByKeyLock(void) {
+  if (!inputKeyLocked()) {
+    return false;
+  }
+  apiFail(409,
+          "The keys are locked. POST /api/lock with on=0 unlocks them, as "
+          "does holding the tuning knob for 2 seconds.");
+  return true;
+}
+
+/*
+ * POST /api/lock. `on` 1 locks the radio's keys, knob and glass, 0 unlocks
+ * them. Never stored, so a restart unlocks.
+ */
+static void handleApiLock(void) {
+  if (!requireAuth(false)) {
+    return;
+  }
+  long on = 0;
+  if (!apiNumber("on", &on, 0, 1)) {
+    return;
+  }
+  inputSetKeyLock(on == 1);
+  sWeb->server.send(200, "text/plain",
+                    on == 1 ? "keys locked\n" : "keys unlocked\n");
+}
+
 /*
  * POST /api/key. A press or a turn, as if made at the panel:
  * `k` is BAND, BW, MODE, PUSH, ENTER, DX or a digit 0 to 9, and `e` short,
@@ -118,7 +147,7 @@ static void handleApiScreenGet(void) {
  * `inp.lst`, which starts "api ", say what it did.
  */
 static void handleApiKey(void) {
-  if (!requireAuth(false)) {
+  if (!requireAuth(false) || refusedByKeyLock()) {
     return;
   }
   if (sWeb->server.hasArg("turn")) {
@@ -183,7 +212,7 @@ static void handleApiTouch(void) {
                    {"swipe-up", TOUCH_SWIPE_UP},
                    {"swipe-down", TOUCH_SWIPE_DOWN},
                    {"drag", TOUCH_DRAG}};
-  if (!requireAuth(false)) {
+  if (!requireAuth(false) || refusedByKeyLock()) {
     return;
   }
   long x = 0;
@@ -248,6 +277,7 @@ void webApiScreenRoutes(WebContext *web) {
   sWeb = web;
   sWeb->server.on("/api/screen", HTTP_GET, handleApiScreenGet);
   sWeb->server.on("/api/key", HTTP_POST, handleApiKey);
+  sWeb->server.on("/api/lock", HTTP_POST, handleApiLock);
 #if FEATURE_TOUCH
   sWeb->server.on("/api/touch", HTTP_POST, handleApiTouch);
 #endif
