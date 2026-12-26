@@ -14,6 +14,7 @@
 
 #include "core/rds.h"
 #include "core/rds_country.h"
+#include "core/rds_pick.h"
 #include "core/seek.h"
 #include "ui/screen.h"
 
@@ -33,6 +34,7 @@ typedef struct {
   int16_t presetSlot;
   uint16_t presetPi;
   const char *message; /* A moment's message for the header, or NULL. */
+  const RdsPick *pick; /* The frequency picked on page 3, or NULL. */
 } ScreenRdsInputs;
 
 /*
@@ -41,5 +43,13 @@ typedef struct {
  * call.
  */
 void screenRdsStateBuild(const ScreenRdsInputs *in, ScreenRds *out);
+
+/*
+ * What can be tuned to from page 3, as the page shows it: each frequency
+ * tile, then the first frequency of each network row. `khz` and `place` take
+ * SCREEN_RDS_PICKS entries, and the count is returned. A tile counting the
+ * rest, and a row with no frequency, are left out.
+ */
+uint8_t screenRdsPickList(const RdsInfo *r, uint32_t *khz, uint8_t *place);
 
 #endif /* SCREEN_RDS_STATE_H */

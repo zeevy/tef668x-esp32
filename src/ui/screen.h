@@ -469,6 +469,9 @@ void screenMenuStationShow(const ScreenMenuStation *station);
 #define SCREEN_RDS_TAGS 3
 #define SCREEN_RDS_AF 8
 #define SCREEN_RDS_EON 3
+/* Everything a finger or the knob can pick on the networks page: the
+ * frequency tiles by their place, then the network rows. */
+#define SCREEN_RDS_PICKS (SCREEN_RDS_AF + SCREEN_RDS_EON)
 #define SCREEN_RDS_GROUPS 6
 
 typedef enum {
@@ -554,6 +557,7 @@ typedef struct {
   uint8_t eonCount;
   uint8_t eonMore;   /* Listed networks that did not fit. */
   bool eonMoreHeard; /* More were named than the radio keeps. */
+  int8_t pick;       /* The place picked, -1 for none. */
 
   /*
    * Page 4, the decoder over the last minute. `sync` alone says whether the
@@ -591,6 +595,9 @@ typedef enum {
 /* The RDS screen's zones: writes no more than `max` and returns how many, 0
  * while it is not up. */
 int screenRdsZones(TouchZone *out, int max);
+
+/* The pick place of the tile or row at a point of the networks page, or -1. */
+int screenRdsPlaceAt(int16_t x, int16_t y);
 
 /* A zone's name, for GET /api/screen: "back", "next", "body", or "". */
 const char *screenRdsZoneName(int id);

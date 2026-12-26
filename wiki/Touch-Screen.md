@@ -138,6 +138,7 @@ Over DX mode the page sets DX mode's own width and has no AUTO.
 | Anywhere | Swipe left or right | The next or the previous page, going round from the last to the first, as turning the tuning knob |
 | The right half of the top line, with the page position | Tap | The next page |
 | The left half of the top line, with the title | Tap | Closes the screen, as a tap of MODE. Over DX mode, back to the DX page |
+| A frequency or a station row on page 3 | Tap | Tunes to it and closes the screen |
 
 ## DX mode
 

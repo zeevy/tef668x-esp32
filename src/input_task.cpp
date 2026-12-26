@@ -10,6 +10,7 @@
 #include "menu_task.h"
 #include "screen_task.h"
 #include "screen_task_dx.h"
+#include "screen_task_rds.h"
 #include "ui/draw.h"
 
 #include "board/board.h"
@@ -509,6 +510,10 @@ static void bwTurn(int32_t clicks, uint32_t, bool) {
  * and page at once.
  */
 static void rdsTurn(int32_t clicks, uint32_t, bool) {
+  if (screenTaskRdsPickOn()) {
+    screenTaskRdsPickTurn(clicks);
+    return;
+  }
   screenTaskRdsPage(clicks);
 }
 
@@ -566,11 +571,58 @@ static void bwPress(ButtonEvent event, bool) {
   }
 }
 
-/* Held, the way back: to the radio screen, or over DX mode to the DX page.
- * The short press does nothing. Over DX mode it would be the DX page's, and
- * that page is not on show to say what it did. */
-static void rdsPress(ButtonEvent event, bool) {
+/* Tune to a frequency picked on the networks page and go back to the dial,
+ * since the lists belong to the station being left. A running DX scan keeps
+ * the tuner. */
+static void tunePicked(uint32_t khz) {
+  if (khz == 0) {
+    note("RDS frequency no longer listed");
+    return;
+  }
+  RadioCommand tune = {};
+  tune.kind = RADIO_TUNE;
+  tune.freqKHz = khz;
+  if (!radioPostOk(&tune, BUTTON_SETTLE_MS)) {
+    BandPlanConfig plan;
+    BandId band;
+    const bool offPlan =
+        radioTaskPlan(&plan) && !bandForFrequency(&plan, khz, &band);
+    note(offPlan ? "RDS frequency is not on the band plan"
+                 : "RDS frequency not tuned");
+    screenTaskLogConfirm(
+        txt(offPlan ? STR_MENU_NOTE_OFF_PLAN : STR_MENU_NOTE_RADIO_BUSY));
+    return;
+  }
+  screenTaskRdsClose();
+  note("tuned from the RDS networks");
+}
+
+/* The knob's press or ENTER while picking. A DX scan that keeps the tuner
+ * leaves the pick where it is. */
+static void pickPress(bool dxUnder) {
+  if (!scannerRefusesTuning(dxUnder)) {
+    tunePicked(screenTaskRdsPickTake());
+  }
+}
+
+/* A press starts picking on the networks page, and the next one tunes. Held,
+ * it stops picking, or goes back: to the radio screen, or over DX mode to the
+ * DX page. */
+static void rdsPress(ButtonEvent event, bool dxUnder) {
+  if (event == BUTTON_SHORT) {
+    if (screenTaskRdsPickOn()) {
+      pickPress(dxUnder);
+    } else if (screenTaskRdsPickStart()) {
+      note("RDS pick");
+    }
+    return;
+  }
   if (event != BUTTON_LONG) {
+    return;
+  }
+  if (screenTaskRdsPickOn()) {
+    screenTaskRdsPickStop();
+    note("RDS pick ended");
     return;
   }
   screenTaskRdsClose();
@@ -875,6 +927,10 @@ static void dialEnter(ButtonEvent event, uint32_t nowMs, bool) {
  */
 static void rdsEnter(ButtonEvent event, uint32_t nowMs, bool dxUnder) {
   if (event == BUTTON_SHORT && !typingInProgress(nowMs)) {
+    if (screenTaskRdsPickOn()) {
+      pickPress(dxUnder);
+      return;
+    }
     screenTaskRdsPage(1);
     note("RDS page by ENTER");
     return;
@@ -1303,14 +1359,22 @@ static void dxTouch(TouchGestureEvent event, int zone, TouchPoint start,
  * is the next page; and a tap on the title closes it as MODE does, back to
  * the DX page over DX mode.
  */
-static void rdsTouch(TouchGestureEvent event, int zone, TouchPoint, TouchPoint,
-                     bool dxUnder) {
+static void rdsTouch(TouchGestureEvent event, int zone, TouchPoint start,
+                     TouchPoint, bool dxUnder) {
   if (event == TOUCH_SWIPE_LEFT || event == TOUCH_SWIPE_RIGHT) {
     screenTaskRdsPage(event == TOUCH_SWIPE_LEFT ? 1 : -1);
   } else if (event == TOUCH_TAP && zone == RDS_ZONE_NEXT) {
     screenTaskRdsPage(1);
   } else if (event == TOUCH_TAP && zone == RDS_ZONE_BACK) {
     rdsMode(BUTTON_SHORT, dxUnder);
+  } else if (event == TOUCH_TAP && zone == RDS_ZONE_BODY) {
+    const int place = screenRdsPlaceAt(start.x, start.y);
+    if (place >= 0 && !scannerRefusesTuning(dxUnder)) {
+      const uint32_t khz = screenTaskRdsPickTakeAt(place);
+      if (khz != 0) {
+        tunePicked(khz);
+      }
+    }
   }
 }
 

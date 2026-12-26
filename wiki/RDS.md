@@ -13,9 +13,10 @@ On FM or OIRT, hold **BAND**. On AM the radio says `Switch to FM first`. You can
 
 | Control | What it does |
 |---|---|
-| Tuning knob, turn | The next or previous page. From the last page it goes round to the first. It does not tune |
-| ENTER | The next page |
-| Hold the tuning knob, hold BAND, or tap MODE | Closes the RDS pages. Over DX mode, it goes back to DX mode |
+| Tuning knob, turn | The next or previous page. From the last page it goes round to the first. While picking on page 3, it moves the ring |
+| ENTER | The next page. While picking, tunes to the ringed frequency |
+| Tuning knob, press | On page 3, starts picking, then tunes |
+| Hold the tuning knob, hold BAND, or tap MODE | Closes the RDS pages. Over DX mode, it goes back to DX mode. While picking, holding the knob only stops picking |
 | Hold ENTER | Writes the station to the station log |
 
 The pages always open on page 1, and they do not time out. The header shows the frequency, the page number such as `1/4`, and the clock.
@@ -60,6 +61,8 @@ A field with nothing received shows `-`.
 | OTHER STATIONS, EON | Up to 3 other stations of the same network: PI, name, two of their frequencies, and a TA mark, red while they have a traffic announcement on air. A station shows after it is heard twice |
 
 `None heard` shows when a list is empty.
+
+To tune to one of these frequencies, press the tuning knob. A ring shows on the first one. Turn to move it, and press the knob or ENTER to tune. The radio then goes back to the screen it came from. Hold the knob to stop picking. With touch, tap a frequency or a station row. A station row tunes to its first frequency. The `+` tile and a station with no frequency cannot be picked.
 
 ## Page 4, Decoder
 

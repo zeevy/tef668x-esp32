@@ -764,6 +764,58 @@ static void no_frequency_gives_no_page_four_header(void) {
   TEST_ASSERT_NULL(view.span);
 }
 
+static void the_pick_list_is_what_the_page_shows(void) {
+  RdsInfo r;
+  memset(&r, 0, sizeof(r));
+  r.afCount = 2;
+  r.afKHz[0] = 91100;
+  r.afKHz[1] = 93500;
+  r.eonCount = 2;
+  r.eon[0].heard = 1;
+  r.eon[0].afCount = 1;
+  r.eon[0].afCode[0] = 10;
+  r.eon[1].heard = 2;
+  r.eon[1].afCount = 1;
+  r.eon[1].afCode[0] = 108;
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  TEST_ASSERT_EQUAL_INT(3, screenRdsPickList(&r, khz, place));
+  TEST_ASSERT_EQUAL_UINT32(93500, khz[1]);
+  TEST_ASSERT_EQUAL_INT(1, place[1]);
+  /* The network named once has no row, so the other is the first row. */
+  TEST_ASSERT_EQUAL_UINT32(rdsAfCodeKHz(108), khz[2]);
+  TEST_ASSERT_EQUAL_INT(SCREEN_RDS_AF, place[2]);
+  /* The picked row is marked by its place, and a frequency that went is
+   * marked nowhere. */
+  RdsPick pick;
+  memset(&pick, 0, sizeof(pick));
+  rdsPickOpen(&pick, khz, 3);
+  rdsPickTurn(&pick, khz, 3, -1);
+  ScreenRdsInputs in;
+  memset(&in, 0, sizeof(in));
+  in.rds = &r;
+  in.page = 2;
+  in.pick = &pick;
+  ScreenRds view;
+  screenRdsStateBuild(&in, &view);
+  TEST_ASSERT_EQUAL_INT(SCREEN_RDS_AF, view.pick);
+  r.eon[1].afCount = 0;
+  screenRdsStateBuild(&in, &view);
+  TEST_ASSERT_EQUAL_INT(-1, view.pick);
+  /* A row with no frequency still takes its row. */
+  r.eon[0].heard = 2;
+  TEST_ASSERT_EQUAL_INT(3, screenRdsPickList(&r, khz, place));
+  TEST_ASSERT_EQUAL_INT(SCREEN_RDS_AF, place[2]);
+  r.eon[0].afCount = 0;
+  r.eon[1].afCount = 1;
+  TEST_ASSERT_EQUAL_INT(3, screenRdsPickList(&r, khz, place));
+  TEST_ASSERT_EQUAL_INT(SCREEN_RDS_AF + 1, place[2]);
+  /* A tile counting the rest is not a frequency. */
+  r.afCount = SCREEN_RDS_AF + 2;
+  r.eonCount = 0;
+  TEST_ASSERT_EQUAL_INT(SCREEN_RDS_AF - 1, screenRdsPickList(&r, khz, place));
+}
+
 /* A moment's message for the header is handed on as it came, and none means
  * the header keeps its page and clock. */
 static void the_header_message_is_handed_on(void) {
@@ -830,6 +882,7 @@ int main(int, char **) {
   RUN_TEST(the_span_stops_at_sixty_seconds);
   RUN_TEST(no_frequency_gives_no_page_four_header);
   RUN_TEST(the_header_message_is_handed_on);
+  RUN_TEST(the_pick_list_is_what_the_page_shows);
 
   return UNITY_END();
 }

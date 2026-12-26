@@ -1601,6 +1601,7 @@ void screenTaskRdsClose(void) {
     return;
   }
   sRdsUp = false;
+  screenTaskRdsPickStop();
   screenRdsEnd();
   if (sDxUp) {
     dxPageBack();
