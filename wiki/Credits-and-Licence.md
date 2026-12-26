@@ -26,7 +26,7 @@ The firmware carries some parts made by others, each under its own licence. [THI
 | [Lucide](https://lucide.dev) 1.55.0 | The icons on the web page, copied into the page | ISC, and MIT for the icons that come from Feather |
 | TEF668x patch data | NXP's firmware for the tuner, which it needs at every power on | See below |
 
-The web page is built and tested with [Vite](https://vite.dev) 8.3.4, vite-plugin-singlefile 2.3.3 and [Playwright](https://playwright.dev) 1.64.0. They are not in the firmware.
+The web page is built and tested with [Vite](https://vite.dev) 8.4.6, vite-plugin-singlefile 2.3.3 and [Playwright](https://playwright.dev) 1.64.0. They are not in the firmware.
 
 ### The tuner's patch data
 
