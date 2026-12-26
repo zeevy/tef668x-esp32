@@ -14,7 +14,7 @@ This firmware is GPLv3, see [LICENSE](LICENSE). It carries some parts made by ot
 | LVGL 9.5.0 | Not in this repository. PlatformIO downloads it at build time | MIT |
 | TEF668x patch data | `src/drivers/tef668x_patch.cpp` | See below |
 
-The web page is built and tested with Vite 8.3.4, vite-plugin-singlefile 2.3.3 and @tailwindcss/vite 4.3.3 (MIT), and Playwright 1.64.0 (Apache License 2.0). They are not in the firmware, so their texts are not copied here.
+The web page is built and tested with Vite 8.4.6, vite-plugin-singlefile 2.3.3 and @tailwindcss/vite 4.3.3 (MIT), and Playwright 1.64.0 (Apache License 2.0). They are not in the firmware, so their texts are not copied here.
 
 ## TEF668x patch data
 
