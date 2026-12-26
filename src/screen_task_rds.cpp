@@ -144,6 +144,13 @@ void screenTaskRdsDraw(uint8_t page) {
     in.syncGood = true;
   }
 
+  /* With nothing left to pick the knob goes back to turning pages. */
+  uint32_t khz[SCREEN_RDS_PICKS];
+  uint8_t place[SCREEN_RDS_PICKS];
+  if (screenRdsPickList(&snap.rds, khz, place) == 0) {
+    rdsPickClose(&sPick);
+  }
+
   ScreenRds view;
   screenRdsStateBuild(&in, &view);
   screenRdsShow(&view);
