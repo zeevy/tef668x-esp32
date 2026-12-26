@@ -56,9 +56,9 @@ bool accessPinParse(const char *text, uint32_t *out);
  * Zero initialised is a valid unlocked gate.
  */
 typedef struct {
-  uint8_t wrong;          /* Wrong attempts since the last success or unlock. */
-  uint32_t lockedUntilMs; /* Millisecond count the lock expires at. */
-  bool locked;            /* Whether lockedUntilMs means anything yet. */
+  uint8_t wrong;       /* Wrong attempts since the last success or unlock. */
+  uint32_t lockedAtMs; /* Millisecond count the lock began at. */
+  bool locked;         /* Whether lockedAtMs means anything yet. */
 } AccessPinGate;
 
 void accessPinGateReset(AccessPinGate *gate);

@@ -110,6 +110,20 @@ static void the_lock_is_exactly_one_minute(void) {
       accessPinGateLocked(&gate, now + ACCESS_PIN_LOCKOUT_MS + 1));
 }
 
+/* Nobody may try for weeks, and the finished lock must not come back when
+ * the clock is more than half way round. */
+static void a_finished_lock_stays_finished(void) {
+  AccessPinGate gate;
+  accessPinGateReset(&gate);
+  for (int i = 0; i < ACCESS_PIN_MAX_ATTEMPTS; i++) {
+    accessPinGateCheck(&gate, 123456, 1, 1000);
+  }
+  const uint32_t later = 1000 + 25UL * 86400000UL;
+  TEST_ASSERT_FALSE(accessPinGateLocked(&gate, later));
+  TEST_ASSERT_EQUAL_UINT32(0, accessPinGateRetryAfterMs(&gate, later));
+  TEST_ASSERT_TRUE(accessPinGateCheck(&gate, 123456, 123456, later));
+}
+
 static void hammering_a_locked_gate_does_not_extend_the_lock(void) {
   AccessPinGate gate;
   accessPinGateReset(&gate);
@@ -271,6 +285,7 @@ int main(int, char **) {
   RUN_TEST(the_fifth_wrong_attempt_locks_the_gate);
   RUN_TEST(a_right_attempt_clears_the_wrong_count);
   RUN_TEST(the_lock_is_exactly_one_minute);
+  RUN_TEST(a_finished_lock_stays_finished);
   RUN_TEST(hammering_a_locked_gate_does_not_extend_the_lock);
   RUN_TEST(the_gate_opens_again_after_the_lock_runs_out);
   RUN_TEST(the_gate_still_works_across_the_millisecond_wrap);
