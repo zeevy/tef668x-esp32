@@ -561,7 +561,11 @@ static void showPick(const ScreenRds *r, const Theme *t) {
   for (uint8_t i = 0; i < SCREEN_RDS_PICKS; i++) {
     lv_obj_t *o = i < SCREEN_RDS_AF ? sAfTile[i] : sEonTile[i - SCREEN_RDS_AF];
     const bool on = r->pick == (int8_t)i;
-    lv_obj_set_style_border_width(o, on ? 2 : 1, 0);
+    /* LVGL redraws on every style set, even of the same value. */
+    const int32_t width = on ? 2 : 1;
+    if (lv_obj_get_style_border_width(o, LV_PART_MAIN) != width) {
+      lv_obj_set_style_border_width(o, width, 0);
+    }
     uiSetBorderColour(o, on ? t->radio : t->rule);
   }
 }

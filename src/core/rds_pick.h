@@ -19,6 +19,7 @@ extern "C" {
 typedef struct {
   bool on;
   uint32_t khz; /* The frequency the cursor is on. */
+  uint8_t at;   /* Which entry, for a frequency listed twice. */
 } RdsPick;
 
 /* Start on the first frequency. False, and closed, with an empty list. */

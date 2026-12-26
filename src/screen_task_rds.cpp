@@ -20,6 +20,10 @@
  * Fill the RDS screen in from the radio, and draw it.
  */
 static RdsPick sPick;
+/* The list as last drawn, so a finger gets what was under it. */
+static uint32_t sDrawnKHz[SCREEN_RDS_PICKS];
+static uint8_t sDrawnPlace[SCREEN_RDS_PICKS];
+static uint8_t sDrawn = 0;
 static uint8_t sShownPage = 0;
 
 /* The networks page's list as it is now. 0 with no snapshot. */
@@ -71,18 +75,19 @@ uint32_t screenTaskRdsPickTake(void) {
 }
 
 uint32_t screenTaskRdsPickTakeAt(int place) {
-  uint32_t khz[SCREEN_RDS_PICKS];
-  uint8_t places[SCREEN_RDS_PICKS];
-  const uint8_t n = pickList(khz, places);
-  for (uint8_t i = 0; i < n; i++) {
-    if (places[i] == place) {
+  if (sShownPage != 2) {
+    return 0;
+  }
+  for (uint8_t i = 0; i < sDrawn; i++) {
+    if (sDrawnPlace[i] == place) {
       rdsPickClose(&sPick);
-      return khz[i];
+      return sDrawnKHz[i];
     }
   }
   return 0;
 }
 
+/* Fill the RDS screen in from the radio, on `page`, and draw it. */
 void screenTaskRdsDraw(uint8_t page) {
   RadioSnapshot snap;
   if (!radioGetSnapshot(&snap)) {
@@ -144,10 +149,10 @@ void screenTaskRdsDraw(uint8_t page) {
     in.syncGood = true;
   }
 
-  /* With nothing left to pick the knob goes back to turning pages. */
-  uint32_t khz[SCREEN_RDS_PICKS];
-  uint8_t place[SCREEN_RDS_PICKS];
-  if (screenRdsPickList(&snap.rds, khz, place) == 0) {
+  /* A pick whose frequency is no longer listed ends, so the knob goes back
+   * to turning pages. */
+  sDrawn = screenRdsPickList(&snap.rds, sDrawnKHz, sDrawnPlace);
+  if (rdsPickIndex(&sPick, sDrawnKHz, sDrawn) < 0) {
     rdsPickClose(&sPick);
   }
 

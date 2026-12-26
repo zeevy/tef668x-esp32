@@ -67,6 +67,18 @@ static void a_frequency_that_went_is_not_replaced_by_another(void) {
   TEST_ASSERT_EQUAL_UINT32(88000, p.khz);
 }
 
+/* A network's frequency can also be one of the alternatives. */
+static void a_frequency_listed_twice_can_be_passed(void) {
+  const uint32_t twice[] = {89100, 90200, 98800, 90200, 94600};
+  RdsPick p;
+  memset(&p, 0, sizeof(p));
+  rdsPickOpen(&p, twice, 5);
+  for (int want = 1; want < 5; want++) {
+    rdsPickTurn(&p, twice, 5, 1);
+    TEST_ASSERT_EQUAL_INT(want, rdsPickIndex(&p, twice, 5));
+  }
+}
+
 static void closed_it_picks_nothing(void) {
   RdsPick p = opened();
   rdsPickClose(&p);
@@ -84,5 +96,6 @@ int main(void) {
   RUN_TEST(it_follows_its_frequency_when_the_list_moves);
   RUN_TEST(a_frequency_that_went_is_not_replaced_by_another);
   RUN_TEST(closed_it_picks_nothing);
+  RUN_TEST(a_frequency_listed_twice_can_be_passed);
   return UNITY_END();
 }
