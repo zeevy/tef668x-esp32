@@ -102,7 +102,7 @@ Each [release](https://github.com/zeevy/tef668x-esp32/releases) has ready made f
 To build it yourself, you need [PlatformIO](https://platformio.org/). The checks in `tools/check.sh` also need gcovr and clang-format at these exact versions:
 
 ```bash
-pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.1
+pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.8
 ```
 
 ```bash
@@ -216,7 +216,7 @@ tools/check.sh test               # just one: build, test, coverage, analysis, f
 tools/check.sh test coverage      # some of them, in one run
 ```
 
-It builds the firmware, runs the unit tests, checks that line coverage is at least 95 %, runs static analysis, checks the formatting with clang-format 23.1.1, checks the fonts hold every letter the languages use and that only the extra letter faces are packed, checks nothing the web sends asks for a text in the screen's language, builds the web page and runs its browser tests, and prints the image size. CI runs the same script on every push and pull request to `master`, with the gates split over five jobs that run side by side.
+It builds the firmware, runs the unit tests, checks that line coverage is at least 95 %, runs static analysis, checks the formatting with clang-format 23.1.8, checks the fonts hold every letter the languages use and that only the extra letter faces are packed, checks nothing the web sends asks for a text in the screen's language, builds the web page and runs its browser tests, and prints the image size, failing when static RAM is over its limit. CI runs the same script on every push and pull request to `master`, with the gates split over five jobs that run side by side.
 
 The web page is built from `web/` with Preact and Tailwind CSS, into one file that the firmware carries gzipped in `src/net/web_page.h`. It needs Node 24.21.0. After a change in `web/`:
 

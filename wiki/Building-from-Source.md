@@ -7,10 +7,10 @@ How to build the firmware, run the tests and the checks, and draw the screen pic
 You need Python 3, git and [PlatformIO](https://platformio.org/). The checks also need gcovr and clang-format, at these exact versions:
 
 ```bash
-pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.1
+pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.8
 ```
 
-clang-format must be 23.1.1 and no other. Other versions format this code differently, and the format check refuses them. The one that comes with Xcode on macOS is not accepted.
+clang-format must be 23.1.8 and no other. Other versions format this code differently, and the format check refuses them. The one that comes with Xcode on macOS is not accepted.
 
 The web page's check, and any change to the web page, also need [Node](https://nodejs.org/) 24.21.0, the version CI uses. Building the firmware alone does not need Node.
 
@@ -71,11 +71,11 @@ tools/check.sh test coverage   # some gates, in one run
 | `test` | The unit tests pass |
 | `coverage` | The tests cover at least 95 % of the lines in the native build |
 | `analysis` | Static analysis with cppcheck, through `pio check` |
-| `format` | The code matches `.clang-format`, with clang-format 23.1.1 |
+| `format` | The code matches `.clang-format`, with clang-format 23.1.8 |
 | `fonts` | The fonts hold every letter the language files use, and only the faces of letters past ASCII and of Chinese are stored packed, which LVGL then unpacks |
 | `english` | Nothing under `src/net/` asks for a text in the screen's language: the web page, the API and the files are English |
 | `web` | The web page builds, its browser tests pass, and `src/net/web_page.h` is what the page builds to now. Needs Node 24.21.0 |
-| `size` | Prints the size of the firmware image |
+| `size` | Prints the size of the firmware image, and fails when static RAM is over the limit set in the script |
 
 Every gate runs even when an earlier one fails, so one run shows everything that is wrong. CI runs the same script on every push and every pull request to `master`, split over five jobs that run side by side: `firmware` (build and size), `native` (test and coverage), `analysis`, `style` (format, fonts and english) and `web`. The check named `build, test and check` passes only when all five pass. `test` and `coverage` share one run of the unit tests, so name both in one call rather than two. Coverage is counted a little differently on macOS and on Linux, and the CI number is the one that counts.
 

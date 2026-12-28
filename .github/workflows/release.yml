@@ -84,13 +84,15 @@ jobs:
 
       # The same pinned versions as ci.yml.
       - name: Install the tools
-        run: pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.1
+        run: pip install platformio==6.2.0 gcovr==8.6 clang-format==23.1.8
 
       # The web page is built with Node and its browser tests run in Chromium,
       # the same versions as ci.yml, with no cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.21.0"
+          # No cache in a release, not even the one the action turns on itself.
+          package-manager-cache: false
 
       - name: Install the web page's tools and its test browser
         working-directory: web

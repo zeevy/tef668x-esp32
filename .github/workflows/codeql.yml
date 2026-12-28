@@ -1,0 +1,52 @@
+# CodeQL reads the firmware's C and C++ once a week, and reports what it finds
+# under the Security tab. It is not one of the required checks.
+#
+# The build is done by hand, with PlatformIO, because CodeQL can only read what
+# it sees being compiled. It also runs on a pull request that changes this file,
+# so a change to it is tried before it is merged.
+#
+# Actions are pinned by SHA, as in ci.yml.
+
+name: codeql
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+    paths: [".github/workflows/codeql.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    name: analyse the firmware
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # The same pinned version as ci.yml. There is no cache on purpose: a
+      # cached object file is not compiled again, so CodeQL would not see it.
+      - name: Install the tools
+        run: pip install platformio==6.2.0
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: c-cpp
+          build-mode: manual
+
+      - name: Build the firmware
+        run: tools/check.sh build
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
