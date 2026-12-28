@@ -3,7 +3,11 @@
 #
 # It runs when the owner publishes a release, and by hand. The image is copied
 # into the site, because a browser cannot read a release file from another
-# address. Pages has to be set to "GitHub Actions" in the repository settings.
+# address.
+#
+# Two settings in the repository are needed once. Under Pages, set the source to
+# "GitHub Actions". Under Environments, github-pages, allow deployments from tags
+# named v* beside the default branch, because a release runs on its tag.
 #
 # Actions are pinned by SHA, as in ci.yml.
 
@@ -51,14 +55,24 @@ jobs:
           cp pages/node_modules/esp-web-tools/dist/web/*.js _site/esp-web-tools/
           tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           gh release download "$tag" -R "$GITHUB_REPOSITORY" -p firmware-ats125-full.bin -D _site
-          VERSION="${tag#v}" python3 - <<'PY'
+          # The version in the name, so a browser never writes an image it kept
+          # from the release before.
+          image="firmware-ats125-full-$tag.bin"
+          mv _site/firmware-ats125-full.bin "_site/$image"
+          # The licences of the code the install button is made of.
+          find pages/node_modules -iname 'LICEN[SC]E*' -type f | sort | while read -r f; do
+            printf '== %s\n\n' "${f#pages/node_modules/}"
+            cat "$f"
+            echo
+          done > _site/licences.txt
+          VERSION="${tag#v}" IMAGE="$image" python3 - <<'PY'
           import json, os
           manifest = {
               "name": "TEF668x radio firmware",
               "version": os.environ["VERSION"],
               "new_install_prompt_erase": True,
               "new_install_improv_wait_time": 0,
-              "builds": [{"chipFamily": "ESP32", "parts": [{"path": "firmware-ats125-full.bin", "offset": 0}]}],
+              "builds": [{"chipFamily": "ESP32", "parts": [{"path": os.environ["IMAGE"], "offset": 0}]}],
           }
           with open("_site/manifest.json", "w") as f:
               json.dump(manifest, f, indent=2)

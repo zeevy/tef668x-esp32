@@ -20,7 +20,7 @@ A radio with a CH340 USB chip may go into download mode by itself. If the instal
 
 ## Install from the browser
 
-The [install page](https://zeevy.github.io/tef668x-esp32/) writes the latest release to the radio from Chrome or Edge on a computer, with no other tool. Put the radio into download mode, as above, then press Install on the page. It asks whether to erase the device: without the erase, the station log and the DX data are kept, as with the file below.
+The [install page](https://zeevy.github.io/tef668x-esp32/) writes the latest release to the radio from Chrome or Edge on a computer, with no other tool. Put the radio into download mode, as above, then press **Install the firmware** on the page. It asks whether to erase the device: without the erase, the station log and the DX data are kept, as with the file below.
 
 ## Install a release
 
