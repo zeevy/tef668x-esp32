@@ -8,7 +8,7 @@ import { logStation, tune } from '../data/commands.js';
 import { country, freq, isFm, printable, readings, unit } from '../data/format.js';
 import { LOG_MAX, LOG_NAME_MAX, LOG_NOTE_MAX } from '../data/limits.js';
 import { act, say } from '../data/act.js';
-import { Button, Card, Figure, Icon, INPUT, Loading, Modal, Unread } from '../ui/kit.jsx';
+import { Button, Card, Figure, Icon, IconButton, INPUT, Loading, Modal, Unread } from '../ui/kit.jsx';
 import { StationNow, StationRow } from '../ui/station.jsx';
 import { Stars } from '../ui/backs.jsx';
 
@@ -126,7 +126,13 @@ function ByDay({ entries, open, total }) {
       {[...days].map(([day, list]) => (
         <Card title={`${day} · ${list.length}`}>
           {list.map((e) => (
-            <StationRow e={e} onClick={() => open(e)} time={whenText(e, false)} tag={e.renamed && <span class="hidden text-sm text-muted sm:inline">renamed</span>}>
+            <StationRow
+              e={e}
+              onClick={() => open(e)}
+              time={whenText(e, false)}
+              tag={e.renamed && <span class="hidden text-sm text-muted sm:inline">renamed</span>}
+              after={<IconButton icon="radio" label={`Tune to ${freq(e.khz, e.band)} ${unit(e.band)}`} onClick={() => tune(e.khz)} />}
+            >
               <Pills list={entryReadings(e)} />
               {e.note && <span class="truncate text-sm italic">{e.note}</span>}
             </StationRow>

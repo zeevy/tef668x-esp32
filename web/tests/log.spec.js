@@ -24,7 +24,7 @@ async function radio(page, list = entries) {
 }
 
 // Every entry row, across the day cards; the first card is the toolbar.
-const rows = (page) => page.locator('main section').filter({ hasNot: page.getByLabel('Search') }).locator('button');
+const rows = (page) => page.locator('main section').filter({ hasNot: page.getByLabel('Search') }).locator('button:not([aria-label^="Tune to"])');
 
 test('a card for each day, newest first; a row gives the time, the day is the heading', async ({ page }) => {
   await radio(page, [entries[0], { ...entries[0], id: 3, time: t0 - 86400, note: 'Yesterday' }, ...entries.slice(1)]);
@@ -179,6 +179,16 @@ test('an entry from firmware with no ids can be read and tuned, not changed', as
   await expect(dialog.getByLabel('Name')).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Delete' })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Tune' })).toBeVisible();
+});
+
+test('a row has its own Tune button, which tunes without opening the entry', async ({ page }) => {
+  await radio(page);
+  await page.goto('/#log');
+  await expect(page.getByRole('button', { name: /^Tune to / })).toHaveCount(3);
+  const sent = nextPost(page, '/api/tune');
+  await page.getByRole('button', { name: 'Tune to 738 kHz' }).click();
+  expect(await sent).toBe('khz=738');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('download is the CSV file', async ({ page }) => {
