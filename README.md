@@ -97,7 +97,7 @@ The pin map and the feature flags are in `src/board/board_ats125.h`.
 
 ## Building and flashing
 
-Each [release](https://github.com/zeevy/tef668x-esp32/releases) has ready made files: `firmware-ats125-full.bin` for a first install over USB, written at address 0 with esptool, and `firmware-ats125.bin` for updates over Wi-Fi.
+Each [release](https://github.com/zeevy/tef668x-esp32/releases) has ready made files: `firmware-ats125-full.bin` for a first install over USB, written at address 0 with esptool, and `firmware-ats125.bin` for updates over Wi-Fi. For a first install you can also use the [install page](https://zeevy.github.io/tef668x-esp32/) in Chrome or Edge, with no tool to install. [Back up the stock firmware](https://github.com/zeevy/tef668x-esp32/wiki/Back-Up-the-Stock-Firmware) first.
 
 To build it yourself, you need [PlatformIO](https://platformio.org/). The checks in `tools/check.sh` also need gcovr and clang-format at these exact versions:
 
