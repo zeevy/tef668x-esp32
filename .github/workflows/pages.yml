@@ -1,0 +1,83 @@
+# Publishes the install page, pages/, to GitHub Pages. The page writes the
+# latest release's full image to a radio from the browser, over USB.
+#
+# It runs when the owner publishes a release, and by hand. The image is copied
+# into the site, because a browser cannot read a release file from another
+# address. Pages has to be set to "GitHub Actions" in the repository settings.
+#
+# Actions are pinned by SHA, as in ci.yml.
+
+name: install page
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: put the site together
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.21.0"
+          package-manager-cache: false
+
+      # The install button, at the version and checksum in the lock file.
+      - name: Install the install button
+        working-directory: pages
+        run: npm ci --ignore-scripts
+
+      # The latest release is never a draft or a prerelease.
+      - name: Put the site together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site/esp-web-tools
+          cp pages/index.html _site/
+          cp pages/node_modules/esp-web-tools/dist/web/*.js _site/esp-web-tools/
+          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p firmware-ats125-full.bin -D _site
+          VERSION="${tag#v}" python3 - <<'PY'
+          import json, os
+          manifest = {
+              "name": "TEF668x radio firmware",
+              "version": os.environ["VERSION"],
+              "new_install_prompt_erase": True,
+              "new_install_improv_wait_time": 0,
+              "builds": [{"chipFamily": "ESP32", "parts": [{"path": "firmware-ats125-full.bin", "offset": 0}]}],
+          }
+          with open("_site/manifest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+          PY
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: publish the page
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

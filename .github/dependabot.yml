@@ -9,3 +9,8 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  # The install button on the install page, pinned exactly in its lock file.
+  - package-ecosystem: npm
+    directory: /pages
+    schedule:
+      interval: weekly
