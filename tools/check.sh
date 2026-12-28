@@ -323,10 +323,17 @@ gate_size() {
   # Flash is a number to watch, CI posts it on a pull request. Static RAM has a
   # limit: every byte of it is a byte less heap while the radio runs, and the
   # heap runs shortest during the update check.
-  local out used
-  out=$(pio run -e ats125 2>&1 | grep -E 'RAM:|Flash:')
-  echo "$out"
-  used=$(echo "$out" | sed -n 's/^RAM:.*(used \([0-9]*\) bytes.*/\1/p')
+  local log code used
+  log=$(pio run -e ats125 2>&1)
+  code=$?
+  echo "$log" | grep -E 'RAM:|Flash:'
+  if [ "$code" -ne 0 ]; then
+    echo "$log" | tail -20
+    return "$code"
+  fi
+  # A first build also rebuilds the framework, in a run of its own that prints
+  # a line too. The last line is the image.
+  used=$(echo "$log" | sed -n 's/^RAM:.*(used \([0-9]*\) bytes.*/\1/p' | tail -1)
   if [ -z "$used" ]; then
     echo "   static RAM could not be read from the build."
     return 1

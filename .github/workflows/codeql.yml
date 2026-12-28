@@ -1,5 +1,6 @@
-# CodeQL reads the firmware's C and C++ once a week, and reports what it finds
-# under the Security tab. It is not one of the required checks.
+# CodeQL reads the C and C++ that the firmware build compiles, once a week: the
+# firmware itself and the libraries built with it. It reports under the
+# Security tab. It is not one of the required checks.
 #
 # The build is done by hand, with PlatformIO, because CodeQL can only read what
 # it sees being compiled. It also runs on a pull request that changes this file,
@@ -36,10 +37,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The same pinned version as ci.yml. There is no cache on purpose: a
-      # cached object file is not compiled again, so CodeQL would not see it.
+      # The same pinned version as ci.yml.
       - name: Install the tools
         run: pip install platformio==6.2.0
+
+      # The toolchain and the rebuilt framework libraries, as ci.yml saves
+      # them. With them the framework is not rebuilt, and so not read. The
+      # sources under src/ are still compiled here, where CodeQL sees them.
+      - name: Restore the PlatformIO toolchain
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+            sdkconfig.defaults
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'tools/pin_components.py') }}
+          restore-keys: pio-${{ runner.os }}-
 
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
