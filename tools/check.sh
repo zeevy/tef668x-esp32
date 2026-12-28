@@ -21,10 +21,14 @@ COVERAGE_FLOOR=95
 # Apple ships 21, Ubuntu ships 18, and they format this tree differently. A
 # format gate that says different things in different places is worse than no
 # format gate. Install it with:
-#   python3 -m pip install --break-system-packages clang-format==23.1.1
-CLANG_FORMAT_VERSION=23.1.1
+#   python3 -m pip install --break-system-packages clang-format==23.1.8
+CLANG_FORMAT_VERSION=23.1.8
 # The Node the web page is built and tested with, the same as CI uses.
 NODE_VERSION=24.21.0
+# The most static RAM the image may take, in bytes, out of the 124,580 the
+# linker has. The image took 114,292 when this was set, so about 2 KB can be
+# added before someone has to decide that it is worth it.
+STATIC_RAM_LIMIT=116736
 
 cd "$(dirname "$0")/.." || exit 1
 
@@ -316,8 +320,28 @@ gate_web() {
 }
 
 gate_size() {
-  # Not a pass or fail, a number to watch. CI posts it on a pull request.
-  pio run -e ats125 2>&1 | grep -E 'RAM:|Flash:'
+  # Flash is a number to watch, CI posts it on a pull request. Static RAM has a
+  # limit: every byte of it is a byte less heap while the radio runs, and the
+  # heap runs shortest during the update check.
+  local log code used
+  log=$(pio run -e ats125 2>&1)
+  code=$?
+  echo "$log" | grep -E 'RAM:|Flash:'
+  if [ "$code" -ne 0 ]; then
+    echo "$log" | tail -20
+    return "$code"
+  fi
+  # A first build also rebuilds the framework, in a run of its own that prints
+  # a line too. The last line is the image.
+  used=$(echo "$log" | sed -n 's/^RAM:.*(used \([0-9]*\) bytes.*/\1/p' | tail -1)
+  if [ -z "$used" ]; then
+    echo "   static RAM could not be read from the build."
+    return 1
+  fi
+  if [ "$used" -gt "$STATIC_RAM_LIMIT" ]; then
+    echo "   static RAM is $used bytes, over the limit of $STATIC_RAM_LIMIT."
+    return 1
+  fi
 }
 
 [ "$#" -eq 0 ] && set -- all
