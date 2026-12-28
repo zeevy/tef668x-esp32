@@ -18,6 +18,10 @@ Plug the radio into the computer, then:
 
 A radio with a CH340 USB chip may go into download mode by itself. If the install below connects without the buttons, you do not need them.
 
+## Install from the browser
+
+The [install page](https://zeevy.github.io/tef668x-esp32/) writes the latest release to the radio from Chrome or Edge on a computer, with no other tool. Put the radio into download mode, as above, then press **Install the firmware** on the page. It asks whether to erase the device: without the erase, the station log and the DX data are kept, as with the file below.
+
 ## Install a release
 
 Each release on the [Releases page](https://github.com/zeevy/tef668x-esp32/releases) carries `firmware-ats125-full.bin`: the bootloader, the partition table and the firmware in one file, for a first install. You need esptool 5.x, the flash tool for the ESP32: `pip install esptool`, or the copy PlatformIO installs at `~/.platformio/penv/bin/esptool` on macOS and Linux.

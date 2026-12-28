@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install TEF668x radio firmware</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f3f4f6; --card: #fff; --ink: #14171a; --muted: #5b6470; --line: #e2e5e9; --accent: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1114; --card: #181b1f; --ink: #e8eaed; --muted: #9aa3ad; --line: #2a2f35; --accent: #ffb020; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h1 { font-size: 24px; margin: 16px 0 0; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p, ol { margin: 0 0 8px; }
+  p:last-child, ol:last-child { margin-bottom: 0; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); }
+  esp-web-install-button button { font: inherit; border: 0; border-radius: 8px; padding: 12px 16px; background: var(--accent); color: var(--card); cursor: pointer; }
+</style>
+<script type="module" src="esp-web-tools/install-button.js"></script>
+</head>
+<body>
+<main>
+  <h1>Install the TEF668x radio firmware</h1>
+  <p class="muted">For the ATS-125. This is for the first install over USB. A radio that already runs this firmware updates over Wi-Fi: see <a href="https://github.com/zeevy/tef668x-esp32/wiki/Updating">Updating</a>.</p>
+  <section>
+    <h2>Before you start</h2>
+    <p><a href="https://github.com/zeevy/tef668x-esp32/wiki/Back-Up-the-Stock-Firmware">Back up the stock firmware</a> first. It is the only way back to it.</p>
+    <p>You need Chrome or Edge on a computer, and a USB cable that carries data.</p>
+  </section>
+  <section>
+    <h2>Install</h2>
+    <ol>
+      <li>Plug the radio into the computer.</li>
+      <li>Hold <strong>BOOT</strong>, tap <strong>RESET</strong>, let go of <strong>BOOT</strong>.</li>
+      <li>Press the button below and pick the radio's serial port.</li>
+      <li>Choose Install. Leave <strong>Erase device</strong> off to keep the station log and the DX data.</li>
+      <li>When it is done, tap <strong>RESET</strong>.</li>
+    </ol>
+    <p>The install replaces the stored settings, the Wi-Fi network, the access PIN and the presets.</p>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate">Install the firmware</button>
+      <span slot="unsupported">This browser cannot reach a serial port. Use Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">The install works only on a secure (https) page.</span>
+    </esp-web-install-button>
+  </section>
+  <p class="muted">Then go on with <a href="https://github.com/zeevy/tef668x-esp32/wiki/First-Start-and-Wi-Fi">First Start and Wi-Fi</a>. Source and licence: <a href="https://github.com/zeevy/tef668x-esp32">GitHub</a>. <a href="licences.txt">Licences of the install button</a>.</p>
+</main>
+</body>
+</html>
